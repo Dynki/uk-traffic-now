@@ -6,7 +6,7 @@
 // - Bass: one soft plucked note per chord that dies away naturally, so nothing drones.
 // - Three warm progressions in F major take turns.
 //
-// ?mute=1 turns it off; the M key toggles it.
+// ?mute=1 turns it off; the M key or the speaker button (bottom right) toggles it, remembered per browser.
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search);
@@ -148,24 +148,59 @@
 
   function fadeTo(v) { if (out) out.gain.setTargetAtTime(v, ctx.currentTime, v ? 2 : 0.5); }
 
-  function prompt() {
-    const b = document.createElement('button');
-    b.textContent = '♪ Click for sound';
-    b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9;padding:10px 16px;font:600 14px "IBM Plex Mono",monospace;text-transform:uppercase;color:#FFB547;background:#0A0B0C;border:1px dashed #8A6A2E;cursor:pointer';
-    b.onclick = () => { ctx.resume(); b.remove(); };
-    document.body.appendChild(b);
+  // A small speaker button, bottom right. It only appears when the pointer moves or the screen is touched,
+  // so it never shows on the livestream; it stays visible while the browser is blocking sound.
+  const ICON_ON = '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  const ICON_OFF = '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  let btn = null, idle = null;
+  const playing = () => !muted && ctx && ctx.state === 'running';
+  function save() { try { localStorage.setItem('ukt-muted', muted ? '1' : '0'); } catch (e) {} }
+  function sync() {
+    if (!btn) return;
+    const on = playing();
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + (on ? ICON_ON : ICON_OFF) + '</svg>';
+    btn.setAttribute('aria-label', on ? 'Turn sound off (M)' : 'Turn sound on (M)');
+    btn.title = btn.getAttribute('aria-label');
+    btn.classList.toggle('blocked', !muted && !on);
+  }
+  function toggle() {
+    if (playing()) { muted = true; fadeTo(0); }
+    else { muted = false; ctx.resume(); fadeTo(LEVEL); }
+    save(); sync();
+  }
+  function reveal() {
+    if (!btn) return;
+    btn.classList.add('show');
+    clearTimeout(idle);
+    idle = setTimeout(() => btn.classList.remove('show'), 3000);
+  }
+  function makeButton() {
+    const st = document.createElement('style');
+    st.textContent = '#snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:9;' +
+      'width:40px;height:40px;display:grid;place-items:center;padding:0;color:#FFB547;background:rgba(10,11,12,.85);' +
+      'border:1px dashed #5C4E36;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}' +
+      '#snd.show,#snd.blocked,#snd:focus-visible{opacity:.8;pointer-events:auto}#snd:hover{opacity:1;border-color:#8A6A2E}';
+    document.head.appendChild(st);
+    btn = document.createElement('button');
+    btn.id = 'snd';
+    btn.type = 'button';
+    btn.onclick = (e) => { e.stopPropagation(); toggle(); reveal(); };
+    document.body.appendChild(btn);
+    for (const ev of ['pointermove', 'pointerdown', 'touchstart']) addEventListener(ev, reveal, { passive: true });
+    sync();
   }
 
   function start() {
+    try { if (q.get('mute') !== '1' && localStorage.getItem('ukt-muted') === '1') muted = true; } catch (e) {}
     build();
     nextBeat = ctx.currentTime + 0.2;
     setInterval(scheduler, 100);
-    ctx.onstatechange = () => { if (ctx.state === 'running' && !muted) fadeTo(LEVEL); };
+    ctx.onstatechange = () => { if (ctx.state === 'running' && !muted) fadeTo(LEVEL); sync(); };
     ctx.resume().catch(() => {});
-    setTimeout(() => { if (ctx.state !== 'running' && !muted) prompt(); }, 1200);
     if (ctx.state === 'running' && !muted) fadeTo(LEVEL);
+    makeButton();
     addEventListener('keydown', (e) => {
-      if (e.key === 'm' || e.key === 'M') { muted = !muted; if (!muted) ctx.resume(); fadeTo(muted ? 0 : LEVEL); }
+      if (e.key === 'm' || e.key === 'M') { toggle(); reveal(); }
     });
   }
 
@@ -175,5 +210,5 @@
     key(current.keys[current.keys.length - 1] + 12, ctx.currentTime + 0.05, 0.03);
   }
 
-  window.Soundtrack = { start, chime, mute() { muted = true; fadeTo(0); }, unmute() { muted = false; ctx && ctx.resume(); fadeTo(LEVEL); } };
+  window.Soundtrack = { start, chime, mute() { muted = true; fadeTo(0); sync(); }, unmute() { muted = false; ctx && ctx.resume(); fadeTo(LEVEL); sync(); } };
 })();

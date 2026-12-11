@@ -24,7 +24,7 @@ Open http://localhost:3000. Useful URL options:
 | `?tour=180` | Seconds on each region (default 180) |
 | `?set=15` | Seconds on each metric set (default 15) |
 | `?intro=8` | Seconds the "Now showing" card stays large (default 8) |
-| `?mute=1` | No soundtrack (the **M** key toggles it too) |
+| `?mute=1` | No soundtrack. The **M** key or the speaker button (bottom right, shown when you move the mouse or tap) toggles it, and the browser remembers the choice |
 | `?still=1` | No animation |
 
 ## Data: what is live and what is still sample
