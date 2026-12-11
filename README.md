@@ -2,6 +2,10 @@
 
 A live UK road-traffic dashboard designed as a 1920×1080 frame for a 24/7 YouTube livestream.
 
+![UK Traffic Now: map of UK motorways coloured by traffic speed, with regional congestion, incident and delay panels](docs/screenshot.jpg)
+
+*The 1920×1080 stream frame. Weather and London incidents are live; the other figures are sample data for now.* Live at https://uk-traffic-now.vercel.app
+
 - **Page** (`public/`): the map tour, rotating metric sets and incident log. Static files, no framework.
 - **Data API** (`api/live.js` → `lib/`): one endpoint, `/api/live`, that pulls the open feeds, tolerates failures and is cached at the edge for 60 s.
 - **Soundtrack** (`public/audio.js`): generative ambient music made live in the browser with Web Audio. It's all original, so there's nothing to license, and it reacts to congestion and to new incidents.
