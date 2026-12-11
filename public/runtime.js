@@ -131,8 +131,22 @@
 
   function fit() {
     const stage = document.getElementById('stage');
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
-    stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+    const box = document.getElementById('viewport') || document.documentElement;
+    const sizer = document.getElementById('sizer');
+    const portrait = box.clientHeight > box.clientWidth;
+    const was = document.body.classList.contains('portrait');
+    document.body.classList.toggle('portrait', portrait);
+    const w = box.clientWidth, h = box.clientHeight;
+    if (portrait) {
+      const s = w / 744;
+      stage.style.transform = `scale(${s})`;
+      if (sizer) sizer.style.height = stage.offsetHeight * s + 'px';
+    } else {
+      const s = Math.min(w / 1920, h / 1080);
+      stage.style.transform = `translate(${(w - 1920 * s) / 2}px, ${(h - 1080 * s) / 2}px) scale(${s})`;
+      if (sizer) sizer.style.height = '';
+    }
+    if (was !== portrait) dispatchEvent(new Event('dc-layout'));
   }
 
   function boot() {
@@ -146,6 +160,9 @@
     if (comp.componentDidMount) comp.componentDidMount();
     fit();
     addEventListener('resize', fit);
+    addEventListener('orientationchange', () => setTimeout(fit, 150));
+    if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(document.getElementById('stage'));
+    requestAnimationFrame(() => dispatchEvent(new Event('dc-layout')));
   }
 
   window.DCLogic = DCLogic;

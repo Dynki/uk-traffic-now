@@ -257,8 +257,17 @@ class Component extends DCLogic {
     this.measure();
     this.setState({ ri: 0, si: 0, rEl: 0, sEl: 0, vb: this.vbFor(0) });
     this.timer = setInterval(() => this.tick(), 1000);
+    // The map panel changes shape between landscape and the portrait phone layout: refit the view.
+    this.onLayout = () => {
+      const a = this.pw / this.ph;
+      this.measure();
+      if (Math.abs(this.pw / this.ph - a) > 0.01) { cancelAnimationFrame(this.raf); this.setState({ vb: this.vbFor(this.st().ri) }); }
+    };
+    addEventListener('dc-layout', this.onLayout);
+    addEventListener('resize', this.onLayout);
+    setTimeout(this.onLayout, 50);
   }
-  componentWillUnmount() { clearInterval(this.timer); cancelAnimationFrame(this.raf); }
+  componentWillUnmount() { clearInterval(this.timer); cancelAnimationFrame(this.raf); removeEventListener('dc-layout', this.onLayout); removeEventListener('resize', this.onLayout); }
   st() { return Object.assign({ ri: 0, si: 0, rEl: 0, sEl: 0 }, this.state || {}); }
   measure() {
     if (!this.svgEl) return;
@@ -266,12 +275,12 @@ class Component extends DCLogic {
     if (w > 0 && h > 0) { this.pw = w; this.ph = h; }
   }
   vbFor(i) {
-    const b = REGIONS[i].bbox;
+    const a = (this.pw || 1120) / (this.ph || 914);
+    const b = (a < 1 && REGIONS[i].bboxTall) || REGIONS[i].bbox;
     const [x0, y1] = PROJ(b[0], b[1]);
     const [x1, y0] = PROJ(b[2], b[3]);
     let w = (x1 - x0) * 1.1, h = (y1 - y0) * 1.1;
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const a = (this.pw || 1120) / (this.ph || 914);
     if (w / h < a) w = h * a; else h = w / a;
     return [cx - w / 2, cy - h / 2, w, h];
   }

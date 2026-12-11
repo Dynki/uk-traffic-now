@@ -1,6 +1,6 @@
 const PROJ = (lon, lat) => [(lon + 10.8) * 58.07, (61 - lat) * 100];
 const REGIONS = [
-  { id: 'uk', short: 'UK', name: 'United Kingdom', roads: 'Motorways and major A-roads', bbox: [-11.3, 49.9, -1.1, 59.4],
+  { id: 'uk', short: 'UK', name: 'United Kingdom', roads: 'Motorways and major A-roads', bbox: [-11.3, 49.9, -1.1, 59.4], bboxTall: [-8.3, 49.3, 1.9, 60.2],
     coverage: 'Live speeds across Great Britain. Northern Ireland: incidents only.',
     veh: '3.2m', speed: 54, cong: 18, vph: '412k', inc: 214, clo: 38, rw: '1,940', buses: '21,400', ontime: 81,
     gust: 52, gustAt: 'Saddleworth Moor', rain: 'Heavy rain over the Pennines', mix: [76, 15, 7, 2], scale: 3.2,
