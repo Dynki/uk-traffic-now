@@ -1,0 +1,13 @@
+{
+  "name": "uk-traffic-now",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live UK road traffic dashboard, built as a 1920×1080 frame for a YouTube livestream.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:map": "bash map/build.sh && node scripts/make-page.mjs",
+    "build:page": "node scripts/make-page.mjs"
+  }
+}

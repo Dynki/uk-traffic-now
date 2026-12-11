@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UK Traffic Now — livestream frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Stencil:wght@700;800&family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05080C}
+@keyframes flow{to{stroke-dashoffset:-48}}
+.flow{stroke-dasharray:7 17;animation:flow linear infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:fadein .6s ease-out}
+@keyframes livedot{50%{opacity:.3}}
+.livedot{animation:livedot 1.6s ease-in-out infinite}
+.still .flow,.still .pulse,.still .fade,.still .livedot{animation:none}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position: relative; width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; padding: 30px 40px 26px; background: #1C1F23; color: #E6EDF3; font-family: 'IBM Plex Sans', Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 18px">
+<svg aria-hidden="true" width="1920" height="1080" style="position: absolute; inset: 0; pointer-events: none">
+<filter id="dirt" x="-5%" y="-10%" width="110%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="21" result="n1"/>
+<feColorMatrix in="n1" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 14 -9.6" result="chips"/>
+<feComposite in="SourceGraphic" in2="chips" operator="out" result="chipped"/>
+<feTurbulence type="fractalNoise" baseFrequency=".035 .08" numOctaves="3" seed="4" result="n2"/>
+<feColorMatrix in="n2" values="0 0 0 0 .16  0 0 0 0 .12  0 0 0 0 .07  0 0 0 -2.6 1.25" result="stain"/>
+<feComposite in="stain" in2="chipped" operator="in" result="stainOn"/>
+<feMerge><feMergeNode in="chipped"/><feMergeNode in="stainOn"/></feMerge>
+</filter>
+<filter id="asphalt"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .55  0 0 0 0 .52  0 0 0 3.2 -1.75"/></filter>
+<filter id="wear"><feTurbulence type="fractalNoise" baseFrequency=".004 .006" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.45"/></filter>
+<filter id="tar"><feTurbulence type="fractalNoise" baseFrequency=".02 .003" numOctaves="2" seed="15"/><feColorMatrix values="0 0 0 0 .02  0 0 0 0 .02  0 0 0 0 .02  0 0 0 -6 3.1"/></filter>
+<rect width="1920" height="1080" filter="url(#asphalt)" opacity=".42"/>
+<rect width="1920" height="1080" filter="url(#wear)" opacity=".7"/>
+<rect width="1920" height="1080" filter="url(#tar)" opacity=".5"/>
+<rect width="1920" height="1080" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="160" style="filter: blur(60px)"/>
+</svg>
+
+<header style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 56px; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 18px">
+<div style="display: flex; align-items: center; gap: 16px; filter: url(#dirt)"><svg width="50" height="50" viewBox="0 0 46 46" aria-hidden="true" style="flex-shrink: 0; overflow: visible"><g><g fill="#F2EBDD"><rect x="17.5" y="1.5" width="3" height="3"/><rect x="25.5" y="1.5" width="3" height="3"/><rect x="17.5" y="5.5" width="3" height="3"/><rect x="25.5" y="5.5" width="3" height="3"/><rect x="13.5" y="9.5" width="3" height="3"/><rect x="29.5" y="9.5" width="3" height="3"/><rect x="13.5" y="13.5" width="3" height="3"/><rect x="29.5" y="13.5" width="3" height="3"/><rect x="9.5" y="17.5" width="3" height="3"/><rect x="33.5" y="17.5" width="3" height="3"/><rect x="9.5" y="21.5" width="3" height="3"/><rect x="33.5" y="21.5" width="3" height="3"/><rect x="9.5" y="25.5" width="3" height="3"/><rect x="33.5" y="25.5" width="3" height="3"/><rect x="5.5" y="29.5" width="3" height="3"/><rect x="37.5" y="29.5" width="3" height="3"/><rect x="5.5" y="33.5" width="3" height="3"/><rect x="37.5" y="33.5" width="3" height="3"/><rect x="1.5" y="37.5" width="3" height="3"/><rect x="41.5" y="37.5" width="3" height="3"/><rect x="1.5" y="41.5" width="3" height="3"/><rect x="41.5" y="41.5" width="3" height="3"/></g><g fill="#FFB547" style="filter: drop-shadow(0 0 3px rgba(255,160,50,.9))"><rect x="21.5" y="1.5" width="3" height="3"/><rect x="21.5" y="5.5" width="3" height="3"/><rect x="21.5" y="17.5" width="3" height="3"/><rect x="21.5" y="21.5" width="3" height="3"/><rect x="21.5" y="25.5" width="3" height="3"/><rect x="21.5" y="33.5" width="3" height="3"/><rect x="21.5" y="37.5" width="3" height="3"/><rect x="21.5" y="41.5" width="3" height="3"/></g></g></svg>
+<h1 style="margin: 0; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 50px; letter-spacing: .08em; text-transform: uppercase; color: #F2EBDD; text-shadow: 0 0 22px rgba(255,170,60,.25)">UK Traffic Now</h1></div>
+<span style="display: inline-flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 17px; font-weight: 600; color: #FFB547; text-shadow: 0 0 8px rgba(255,160,50,.5)"><span class="livedot" style="width: 10px; height: 10px; background: #FFB547; box-shadow: 0 0 8px #FFB547"></span>Live from public road data</span>
+<span style="font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 14px; font-weight: 600; color: {{tagColor}}; border: 1px dashed {{tagBorder}}; padding: 4px 10px">{{dataTag}}</span>
+</div>
+<div style="display: flex; align-items: baseline; gap: 20px">
+<span style="font-family: 'Doto', 'IBM Plex Mono', monospace; font-size: 46px; font-weight: 900; color: #FFB547; text-shadow: 0 0 14px rgba(255,160,50,.55)">{{time}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 18px; color: #B9A17A">{{date}}</span>
+</div>
+</header>
+
+<div style="position: relative; display: flex; gap: 24px; flex-grow: 1; min-height: 0">
+
+<section aria-label="Map" style="width: 1120px; flex-shrink: 0; position: relative; background: #060A0F; border: 1px solid #1D2023; box-shadow: 0 0 0 4px #050606, 0 22px 50px rgba(0,0,0,.75), 0 4px 10px rgba(0,0,0,.6); overflow: hidden">
+<svg ref="{{svgRef}}" viewBox="{{vb}}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the UK with major roads coloured by current traffic speed, live buses and incidents" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+%%LAND%%
+%%ROADS%%
+%%BUSES%%
+%%INCIDENTS%%
+%%LABELS%%
+</svg>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 200px 60px rgba(0,0,0,.8)"></div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+
+<div style="position: absolute; top: 22px; left: 22px; width: {{cardW}}px; transition: width .9s cubic-bezier(.6,0,.2,1); background: rgba(10,11,12,.93); border: 1px solid #1D2023; box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 0 4px rgba(5,6,6,.9); color: #D8D2C6; overflow: hidden">
+<div style="display: flex; justify-content: space-between; padding: 9px 20px; background: #070808; border-bottom: 1px solid #1D2023; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .16em; color: #6F675B"><span>NOW SHOWING</span><span>REGION {{regionNum}} / {{regionCount}}</span></div>
+<div style="padding: {{cardPad}}; transition: padding .9s cubic-bezier(.6,0,.2,1); background-image: radial-gradient(circle, #15130F 1.2px, transparent 1.6px); background-size: 7px 7px">
+<h2 style="margin: 0 0 8px; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: {{nameSize}}px; transition: font-size .9s cubic-bezier(.6,0,.2,1); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: #F2EBDD; text-shadow: 0 0 22px rgba(255,170,60,.35)">{{region.name}}</h2>
+<div style="max-height: {{detailMax}}px; opacity: {{detailOp}}; overflow: hidden; transition: max-height .9s cubic-bezier(.6,0,.2,1), opacity .5s"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 18px; color: #B9A17A">{{region.roads}}</p>
+<p style="margin: 8px 0 0; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 14px; line-height: 1.4; color: #6F675B">{{region.coverage}}</p></div>
+<div style="display: flex; gap: 4px; margin-top: {{pipGap}}px; transition: margin-top .9s">
+<sc-for list="{{regionPips}}" as="p" hint-placeholder-count="20"><span style="flex: 1 1 0; height: 6px; background: {{p.c}}; box-shadow: {{p.g}}"></span></sc-for>
+</div>
+<div style="max-height: {{detailMax}}px; opacity: {{detailOp}}; overflow: hidden; transition: max-height .9s cubic-bezier(.6,0,.2,1), opacity .5s"><div style="font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 16px; font-weight: 600; color: #FFB547; margin-top: 10px; text-shadow: 0 0 8px rgba(255,160,50,.5)">Next ▸ {{nextName}}</div></div>
+</div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .85"><filter id="grimeA"><feTurbulence type="fractalNoise" baseFrequency=".013 .02" numOctaves="4" seed="31"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .05  0 0 0 -2.6 1.55"/></filter><rect width="100%" height="100%" filter="url(#grimeA)"/></svg><svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .16"><filter id="specksA"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="31"/><feColorMatrix values="0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .7  0 0 0 9 -6.5"/></filter><rect width="100%" height="100%" filter="url(#specksA)"/></svg><span aria-hidden="true" style="position: absolute; top: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; bottom: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; bottom: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+</div>
+
+<div style="position: absolute; top: {{boardTop}}px; left: 22px; width: 330px; opacity: {{boardOp}}; transform: translateX({{boardX}}px); transition: opacity .9s, transform .9s cubic-bezier(.6,0,.2,1), top .9s cubic-bezier(.6,0,.2,1); background: rgba(10,11,12,.93); border: 1px solid #1D2023; box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 0 4px rgba(5,6,6,.9); color: #D8D2C6; overflow: hidden">
+<div style="display: flex; justify-content: space-between; padding: 9px 18px; background: #070808; border-bottom: 1px solid #1D2023; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .16em; color: #6F675B"><span>REGIONS RIGHT NOW</span><span>INC</span></div>
+<div style="padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 12px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; background-image: radial-gradient(circle, #15130F 1.2px, transparent 1.6px); background-size: 7px 7px">
+<sc-for list="{{board}}" as="b" hint-placeholder-count="6"><div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; color: #D8D2C6"><span>{{b.name}}</span><span style="color: {{b.c}}; text-shadow: {{b.tg}}">{{b.val}}<span style="color: #6F675B; font-weight: 500"> · {{b.inc}}</span></span></div>
+<div style="display: flex; gap: 3px; margin-top: 6px"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="12"><span style="flex: 1 1 0; height: 7px; background: {{g.c}}; box-shadow: {{g.g}}"></span></sc-for></div>
+</div></sc-for>
+<div style="font-size: 12px; color: #6F675B; line-height: 1.4">Share of road below 60% of normal speed · incidents open</div>
+</div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .85"><filter id="grimeR"><feTurbulence type="fractalNoise" baseFrequency=".013 .02" numOctaves="4" seed="63"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .05  0 0 0 -2.6 1.55"/></filter><rect width="100%" height="100%" filter="url(#grimeR)"/></svg>
+</div>
+
+<div style="position: absolute; top: 22px; right: 22px; background: rgba(10,11,12,.93); border: 1px solid #1D2023; box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 0 4px rgba(5,6,6,.9); color: #D8D2C6; overflow: hidden">
+<div style="padding: 9px 18px; background: #070808; border-bottom: 1px solid #1D2023; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .16em; color: #6F675B">TRAFFIC SPEED</div>
+<div style="padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 9px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 15px">
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #38A8F5 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #38A8F5)"></span>Moving freely</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #FFB547 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #FFB547)"></span>Busy</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #FF7A2F 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #FF7A2F)"></span>Slow</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #FF3D55 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #FF3D55)"></span>Queuing</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #5F6B77 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #5F6B77)"></span>No live speeds</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 30px; height: 3px; background: repeating-linear-gradient(90deg, #1E5A80 0 6px, transparent 6px 8px); filter: drop-shadow(0 0 3px #1E5A80)"></span>A-road, free</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 10px; height: 10px; margin: 0 10px; border-radius: 50%; background: #B49CFF; box-shadow: 0 0 5px #B49CFF"></span>Bus (England)</span>
+<span style="display: flex; align-items: center; gap: 12px"><span style="width: 13px; height: 13px; margin: 0 8px; border-radius: 50%; background: #FF3D55; border: 2px solid #F2EBDD; box-sizing: border-box; box-shadow: 0 0 6px #FF3D55"></span>Incident</span>
+</div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .85"><filter id="grimeB"><feTurbulence type="fractalNoise" baseFrequency=".013 .02" numOctaves="4" seed="47"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .05  0 0 0 -2.6 1.55"/></filter><rect width="100%" height="100%" filter="url(#grimeB)"/></svg><svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .16"><filter id="specksB"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="47"/><feColorMatrix values="0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .7  0 0 0 9 -6.5"/></filter><rect width="100%" height="100%" filter="url(#specksB)"/></svg><span aria-hidden="true" style="position: absolute; top: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; bottom: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span><span aria-hidden="true" style="position: absolute; bottom: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+</div>
+
+<div style="position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; background: rgba(10,11,12,.93); border: 1px solid #1D2023; box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 0 4px rgba(5,6,6,.9); color: #D8D2C6; overflow: hidden">
+<sc-for list="{{regionChips}}" as="c" hint-placeholder-count="7">
+<span style="flex: 1 1 0; min-width: 0; text-align: center; padding: 11px 6px 10px; border-right: 1px solid #16191B; border-top: 3px solid {{c.bar}}; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: {{c.bg}}; color: {{c.fg}}; text-shadow: {{c.glow}}">{{c.short}}</span>
+</sc-for>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .85"><filter id="grimeC"><feTurbulence type="fractalNoise" baseFrequency=".013 .02" numOctaves="4" seed="59"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .05  0 0 0 -2.6 1.55"/></filter><rect width="100%" height="100%" filter="url(#grimeC)"/></svg><svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .16"><filter id="specksC"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="59"/><feColorMatrix values="0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .7  0 0 0 9 -6.5"/></filter><rect width="100%" height="100%" filter="url(#specksC)"/></svg>
+</div>
+</section>
+
+<aside aria-label="Metrics" style="flex: 1 1 0; min-width: 0; position: relative; background: #0A0B0C; border: 1px solid #1D2023; box-shadow: inset 0 0 70px rgba(0,0,0,.95), 0 0 0 4px #050606, 0 22px 50px rgba(0,0,0,.75), 0 4px 10px rgba(0,0,0,.6); display: flex; flex-direction: column; overflow: hidden; color: #D8D2C6">
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 22px; background: #070808; border-bottom: 1px solid #1D2023; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: .16em; color: #6F675B">
+<span>TRAFFIC MONITOR · UNIT 07</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span class="livedot" style="width: 9px; height: 9px; background: #FFB547; box-shadow: 0 0 8px #FFB547"></span>{{region.short}}</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #1D2023; flex-shrink: 0">
+<sc-for list="{{setTabs}}" as="s" hint-placeholder-count="4">
+<div style="padding: 12px 10px 10px; border-right: 1px solid #16191B; background: {{s.bg}}; font-family: 'Doto', 'IBM Plex Mono', monospace; font-weight: 900; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; text-align: center; white-space: nowrap; overflow: hidden; color: {{s.fg}}; text-shadow: {{s.glow}}">{{s.name}}</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 4px; padding: 8px 22px; border-bottom: 1px solid #1D2023; flex-shrink: 0">
+<sc-for list="{{pips}}" as="p" hint-placeholder-count="20">
+<span style="flex: 1 1 0; height: 6px; background: {{p.c}}; box-shadow: {{p.g}}"></span>
+</sc-for>
+</div>
+
+<div class="fade" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-shrink: 0; border-bottom: 1px solid #1D2023">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="padding: 14px 22px 12px; min-width: 0; height: 150px; box-sizing: border-box; border-right: 1px solid #16191B; border-bottom: 1px solid #16191B; background-image: radial-gradient(circle, #1B1711 1.3px, transparent 1.7px); background-size: 7px 7px">
+<div style="font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; color: #8C8273; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.label}}</div>
+<div style="display: flex; align-items: baseline; gap: 10px; margin-top: 2px"><span style="font-family: 'Doto', 'IBM Plex Mono', monospace; font-weight: 900; font-size: 66px; line-height: 1.05; color: #FFB547; text-shadow: 0 0 14px rgba(255,160,50,.55); white-space: nowrap">{{t.value}}</span><span style="font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; color: #B9A17A; white-space: nowrap">{{t.unit}}</span></div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; text-transform: uppercase; color: #6F675B; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.note}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="padding: 14px 22px; height: 262px; box-sizing: border-box; overflow: hidden; flex-shrink: 0; border-bottom: 1px solid #1D2023">
+<sc-if value="{{isFlow}}" hint-placeholder-val="{{ true }}">
+<div class="fade">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; color: #8C8273"><span>TRAFFIC TODAY</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; letter-spacing: 0"><span style="color: #FFB547">■</span> TODAY  <span style="color: #5C5548">■</span> USUAL FRIDAY</span></div>
+<sc-if value="{{hasFlow}}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 600 150" role="img" aria-label="Line chart of vehicles on the road today compared with a usual Friday" style="width: 100%; height: 172px; display: block; margin-top: 8px" preserveAspectRatio="none">
+<g stroke="#1E1B16" stroke-width="1" stroke-dasharray="2 4"><line x1="0" y1="130" x2="600" y2="130"/><line x1="150" y1="10" x2="150" y2="130"/><line x1="300" y1="10" x2="300" y2="130"/><line x1="450" y1="10" x2="450" y2="130"/></g>
+<polyline points="{{typPts}}" fill="none" stroke="#5C5548" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>
+<polyline points="{{todayPts}}" fill="none" stroke="#FFB547" stroke-opacity=".25" stroke-width="10" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<polyline points="{{todayPts}}" fill="none" stroke="#FFB547" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+</svg>
+<div style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #6F675B; padding-left: 18%"><span>06:00</span><span>12:00</span><span>18:00</span><span style="color: #B9A17A">{{peakNote}}</span></div>
+</sc-if>
+<sc-if value="{{noFlow}}" hint-placeholder-val="{{ false }}"><p style="margin: 18px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 18px; line-height: 1.5; text-transform: uppercase; color: #B9A17A">No open live traffic-count feed for this region. Incidents and roadworks only.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isDisruption}}" hint-placeholder-val="{{ false }}">
+<div class="fade" style="display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; color: #8C8273"><span>WORST DELAYS</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: uppercase">{{delayNote}}</span></div>
+<sc-for list="{{delays}}" as="d" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 66px 220px minmax(0, 1fr) 70px; gap: 14px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 17px; text-transform: uppercase">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; background: #0B4EA2; color: #fff; text-align: center; padding: 1px 0; border: 2px solid #fff; outline: 2px solid #0B4EA2">{{d.road}}</span>
+<span style="color: #D8D2C6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.where}}</span>
+<span style="height: 14px; display: block; background: repeating-linear-gradient(90deg, #17140F 0 7px, transparent 7px 9px)"><span style="display: block; height: 100%; width: {{d.w}}%; background: repeating-linear-gradient(90deg, {{d.color}} 0 7px, transparent 7px 9px); filter: drop-shadow(0 0 4px {{d.color}})"></span></span>
+<span style="text-align: right; font-weight: 600; color: #FFB547">+{{d.mins}}M</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isJourneys}}" hint-placeholder-val="{{ false }}">
+<div class="fade">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; color: #8C8273; margin-bottom: 4px"><span>KEY ROUTES</span><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; letter-spacing: 0">NOW · VS USUAL</span></div>
+<sc-if value="{{hasJourneys}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{journeys}}" as="j" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 64px 100px 112px; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px dashed #24201A; font-family: 'IBM Plex Mono', monospace; font-size: 17px; text-transform: uppercase">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{j.route}}</span>
+<span style="font-size: 14px; color: #6F675B">{{j.road}}</span>
+<span style="font-weight: 600; text-align: right; color: #FFB547">{{j.now}}</span>
+<span style="text-align: right; font-weight: 600; color: {{j.color}}">{{j.delta}}</span>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{noJourneys}}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 18px; line-height: 1.5; text-transform: uppercase; color: #B9A17A">No open journey-time feed for this region. Delays come from incident reports.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isMix}}" hint-placeholder-val="{{ false }}">
+<div class="fade">
+<div style="font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; color: #8C8273">WHAT'S ON THE ROAD</div>
+<sc-if value="{{hasMix}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; height: 50px; gap: 4px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 600; text-transform: uppercase">
+<div style="flex: {{mix.cars}} 1 0; background: #C9BFAE; color: #0A0B0C; display: flex; align-items: center; padding: 0 14px; white-space: nowrap; overflow: hidden">Cars {{mix.cars}}%</div>
+<div style="flex: {{mix.vans}} 1 0; background: #8C8273; color: #0A0B0C; display: flex; align-items: center; padding: 0 10px; white-space: nowrap; overflow: hidden">Vans {{mix.vans}}%</div>
+<div style="flex: {{mix.hgv}} 1 0; background: #5A5248; color: #F2EBDD; display: flex; align-items: center; justify-content: center; min-width: 34px">{{mix.hgv}}</div>
+<div style="flex: {{mix.other}} 1 0; background: #37322C; color: #F2EBDD; display: flex; align-items: center; justify-content: center; min-width: 28px">{{mix.other}}</div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; text-transform: uppercase; color: #6F675B; margin-top: 6px"><span>{{mix.hgv}} = HGVs</span><span>{{mix.other}} = buses, bikes</span></div>
+</sc-if>
+<sc-if value="{{noMix}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 18px; text-transform: uppercase; color: #B9A17A">No vehicle-class counts for this region.</p></sc-if>
+<div style="display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #24201A">
+<svg width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10h14a4 4 0 1 0-4-4M3 15h19a4 4 0 1 1-4 4M3 20h9" fill="none" stroke="#B9A17A" stroke-width="2" stroke-linecap="square"/></svg>
+<div style="font-family: 'IBM Plex Mono', monospace; text-transform: uppercase"><div style="font-size: 18px; font-weight: 600">{{region.rain}}</div><div style="font-size: 14px; color: #6F675B; margin-top: 2px">Gusts {{region.gust}} mph · {{region.gustAt}}</div></div>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="padding: 12px 22px; flex-grow: 1; min-height: 0; overflow: hidden">
+<div style="font-family: 'Big Shoulders Stencil', 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: .1em; color: #8C8273; margin-bottom: 4px">INCIDENT LOG</div>
+<sc-for list="{{feed}}" as="e" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 10px 62px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px dashed #24201A; font-family: 'IBM Plex Mono', monospace; font-size: 16px; text-transform: uppercase; align-items: center">
+<span style="width: 10px; height: 10px; background: {{e.color}}; box-shadow: 0 0 6px {{e.color}}"></span>
+<span style="color: #FFB547">{{e.t}}</span>
+<span style="color: #D8D2C6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><b style="color: #FFFFFF">{{e.road}}</b> {{e.text}}</span>
+</div>
+</sc-for>
+</div>
+
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .9"><filter id="grime"><feTurbulence type="fractalNoise" baseFrequency=".011 .018" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .07  0 0 0 0 .05  0 0 0 -2.6 1.55"/></filter><rect width="100%" height="100%" filter="url(#grime)"/></svg>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5"><filter id="streaks"><feTurbulence type="fractalNoise" baseFrequency=".004 .09" numOctaves="3" seed="23"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 -3 1.7"/></filter><rect width="100%" height="100%" filter="url(#streaks)"/></svg>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .16"><filter id="specks"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="4"/><feColorMatrix values="0 0 0 0 .85  0 0 0 0 .8  0 0 0 0 .7  0 0 0 9 -6.5"/></filter><rect width="100%" height="100%" filter="url(#specks)"/></svg>
+<span aria-hidden="true" style="position: absolute; top: 46px; left: 6px; width: 7px; height: 7px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+<span aria-hidden="true" style="position: absolute; top: 46px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 6px; left: 6px; width: 7px; height: 7px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+<span aria-hidden="true" style="position: absolute; bottom: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #23272B; box-shadow: inset 1px 1px 0 #3A3F44"></span>
+</aside>
+</div>
+
+<footer style="position: relative; flex-shrink: 0; display: flex; justify-content: space-between; gap: 20px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; font-size: 12px; color: #7D7468; white-space: nowrap">
+<span>Data: National Highways · Traffic Scotland · Traffic Wales · TrafficwatchNI · TfL · Bus Open Data · Street Manager · DfT · Open-Meteo · Roads © OpenStreetMap contributors · Coastline: Natural Earth</span>
+<span>Contains public sector information · OGL v3.0</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tourSeconds":{"editor":"int","default":180,"min":10,"max":1800,"unit":"s"},"introSeconds":{"editor":"int","default":8,"min":2,"max":60,"unit":"s"},"setSeconds":{"editor":"int","default":15,"min":5,"max":120,"unit":"s"},"animate":{"editor":"boolean","default":true},"$preview":{"width":1920,"height":1080}}'>
+const INCIDENTS = %%INC_JSON%%;
+%%REGIONS%%
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.pw = 1120; this.ph = 914;
+    this.measure();
+    this.setState({ ri: 0, si: 0, rEl: 0, sEl: 0, vb: this.vbFor(0) });
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); cancelAnimationFrame(this.raf); }
+  st() { return Object.assign({ ri: 0, si: 0, rEl: 0, sEl: 0 }, this.state || {}); }
+  measure() {
+    if (!this.svgEl) return;
+    const w = this.svgEl.clientWidth, h = this.svgEl.clientHeight;
+    if (w > 0 && h > 0) { this.pw = w; this.ph = h; }
+  }
+  vbFor(i) {
+    const b = REGIONS[i].bbox;
+    const [x0, y1] = PROJ(b[0], b[1]);
+    const [x1, y0] = PROJ(b[2], b[3]);
+    let w = (x1 - x0) * 1.1, h = (y1 - y0) * 1.1;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const a = (this.pw || 1120) / (this.ph || 914);
+    if (w / h < a) w = h * a; else h = w / a;
+    return [cx - w / 2, cy - h / 2, w, h];
+  }
+  fly(i) {
+    const from = this.st().vb || this.vbFor(i);
+    const to = this.vbFor(i);
+    const t0 = performance.now(), dur = 2600;
+    cancelAnimationFrame(this.raf);
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const w = from[2] * Math.pow(to[2] / from[2], e);
+      const h = w * to[3] / to[2];
+      const fcx = from[0] + from[2] / 2, fcy = from[1] + from[3] / 2;
+      const tcx = to[0] + to[2] / 2, tcy = to[1] + to[3] / 2;
+      this.setState({ vb: [fcx + (tcx - fcx) * e - w / 2, fcy + (tcy - fcy) * e - h / 2, w, h] });
+      if (p < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  tick() {
+    const s = this.st();
+    const tour = this.props.tourSeconds ?? 180, per = this.props.setSeconds ?? 15;
+    let { ri, si, rEl, sEl } = s;
+    rEl += 1; sEl += 1;
+    if (rEl >= tour) { rEl = 0; ri = (ri + 1) % REGIONS.length; this.measure(); this.fly(ri); }
+    if (sEl >= per) { sEl = 0; si = (si + 1) % SETS.length; }
+    this.setState({ ri, si, rEl, sEl, now: Date.now() });
+  }
+  renderVals() {
+    const s = this.st();
+    const tour = this.props.tourSeconds ?? 180, per = this.props.setSeconds ?? 15;
+    const r = REGIONS[s.ri];
+    const vb = s.vb || this.vbFor(s.ri);
+    const k = vb[2] / (this.pw || 1120);
+    const zoomed = vb[2] < 700;
+    const now = new Date();
+    const tz = 'Europe/London';
+    const hm = now.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).split(':');
+    const hourNow = +hm[0] + hm[1] / 60;
+    const T = (label, v, unit, note, miss) => ({ label, value: v == null ? '—' : String(v), unit: v == null ? '' : unit, note: v == null ? (miss || 'Not available for this region') : note });
+    const fm = (m) => m >= 60 ? Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') : m + ' min';
+
+    const js = r.journeys.map(([route, road, a, u]) => ({ route, road, now: fm(a), d: a - u, ratio: a / u }));
+    const idx = js.length ? Math.round(js.reduce((t, j) => t + j.ratio, 0) / js.length * 100) : null;
+    const slower = js.filter((j) => j.ratio > 1.05).length;
+    const worst = js.slice().sort((a, b) => b.d - a.d)[0];
+
+    let tiles;
+    if (s.si === 0) tiles = [
+      T('On the road now', r.veh, 'veh', 'Estimate from roadside counters', 'No open live count feed'),
+      T('Average speed', r.speed, 'mph', 'Motorways and trunk roads', 'No open live speed feed'),
+      T('Congested roads', r.cong, '%', 'Below 60% of normal speed', 'No open live speed feed'),
+      T('Passing counters', r.vph, '/hr', 'All roadside sensors', 'No open live count feed')];
+    else if (s.si === 1) tiles = [
+      T('Open incidents', r.inc, '', 'Crashes, breakdowns, hazards'),
+      T('Full closures', r.clo, '', 'Carriageway closed now'),
+      T('Live roadworks', r.rw, '', 'Permits active right now'),
+      T('Worst delay', r.delays[0][2], 'min', r.delays[0][0] + ' ' + r.delays[0][1])];
+    else if (s.si === 2) tiles = [
+      T('Journey-time index', idx, '', '100 = a usual Friday now', 'No open journey-time feed'),
+      T('Slower than usual', js.length ? slower + '/' + js.length : null, 'routes', 'Key routes in this area', 'No open journey-time feed'),
+      T('Most extra time', worst ? '+' + worst.d : null, 'min', worst ? worst.route : '', 'No open journey-time feed'),
+      T('Average speed', r.speed, 'mph', 'Motorways and trunk roads', 'No open live speed feed')];
+    else tiles = [
+      T('Buses tracked', r.buses, '', 'Live bus GPS', 'Bus data covers England only'),
+      T('Buses on time', r.ontime, '%', '1 min early to 6 min late', 'Bus data covers England only'),
+      T('Strongest gust', r.gust, 'mph', 'at ' + r.gustAt),
+      T('HGV share', r.mix ? r.mix[2] : null, '%', 'Of vehicles counted', 'No vehicle-class counts')];
+
+    const ds = r.delays.slice(0, 5);
+    const maxD = Math.max(...ds.map((d) => d[2]));
+    const delays = ds.map(([road, where, mins]) => ({ road, where, mins, w: Math.round(mins / maxD * 100), color: mins >= 20 ? '#FF3D55' : mins >= 10 ? '#FF7A2F' : '#FFB547' }));
+    const journeys = js.map((j) => ({ route: j.route, road: j.road, now: j.now, delta: j.d <= 2 ? 'as usual' : '+' + j.d + ' min', color: j.d >= 15 ? '#FF3D55' : j.d >= 5 ? '#FF7A2F' : '#38A8F5' }));
+
+    const typ = (h) => 0.12 + 0.55 * Math.exp(-Math.pow((h - 8) / 1.4, 2)) + 0.62 * Math.exp(-Math.pow((h - 17.2) / 1.8, 2)) + 0.45 * Math.exp(-Math.pow((h - 12.8) / 3.2, 2)) - 0.1 * Math.exp(-Math.pow((h - 3) / 2, 2));
+    const tod = (h) => typ(h) * (1 + 0.05 * Math.sin(h * 1.7) + (h > 13 ? 0.06 : 0));
+    const X = (h) => (h / 24 * 600).toFixed(1), Y = (v) => (130 - v * 112).toFixed(1);
+    const typPts = [], todayPts = [];
+    for (let h = 0; h <= 24; h += 0.5) typPts.push(X(h) + ',' + Y(typ(h)));
+    for (let h = 0; h <= hourNow; h += 0.5) todayPts.push(X(h) + ',' + Y(tod(h)));
+    todayPts.push(X(hourNow) + ',' + Y(tod(hourNow)));
+    let pk = 0, pkH = 0;
+    for (let h = 0; h <= hourNow; h += 0.5) if (tod(h) > pk) { pk = tod(h); pkH = h; }
+    const peakNote = r.scale ? 'Peak ' + (r.scale * pk / tod(hourNow)).toFixed(1).replace(/\.0$/, '') + 'm at ' + String(Math.floor(pkH)).padStart(2, '0') + (pkH % 1 ? ':30' : ':00') : '';
+
+    const [bx0, by0, bx1, by1] = r.bbox;
+    const feed = INCIDENTS.filter((e) => r.id === 'uk' || (e.lon >= bx0 && e.lon <= bx1 && e.lat >= by0 && e.lat <= by1)).slice(0, 3);
+
+    const isUK = r.id === 'uk';
+    const board = REGIONS.slice(1).map((x) => {
+      const v = x.cong;
+      const c = v == null ? '#5F6B77' : v >= 28 ? '#FF3D55' : v >= 21 ? '#FF7A2F' : v >= 15 ? '#FFB547' : '#38A8F5';
+      const n = v == null ? 0 : Math.max(1, Math.round(v / 35 * 12));
+      return { name: x.short, val: v == null ? 'NO DATA' : v + '%', inc: x.inc, c, tg: v == null ? 'none' : '0 0 8px ' + c,
+        segs: Array.from({ length: 12 }, (_, i) => i < n ? { c, g: '0 0 5px ' + c } : { c: '#1C1810', g: 'none' }), v: v == null ? -1 : v };
+    }).sort((a, b2) => b2.v - a.v);
+    const regionChips = REGIONS.map((x, i) => ({
+      short: x.short,
+      bg: i === s.ri ? '#14100A' : 'transparent', fg: i === s.ri ? '#FFB547' : '#7A6E5B',
+      bar: i === s.ri ? '#FFB547' : '#16191B', glow: i === s.ri ? '0 0 10px rgba(255,160,50,.65)' : 'none'
+    }));
+    const rLit = Math.round(s.rEl / tour * 20);
+    const regionPips = Array.from({ length: 20 }, (_, i) => i < rLit ? { c: '#FFB547', g: '0 0 6px rgba(255,160,50,.7)' } : { c: '#1C1810', g: 'none' });
+    const setTabs = SETS.map((name, i) => ({
+      name,
+      bg: i === s.si ? '#14100A' : '#0A0B0C', fg: i === s.si ? '#FFB547' : '#6A5E4C',
+      glow: i === s.si ? '0 0 10px rgba(255,160,50,.65)' : 'none'
+    }));
+    const lit = Math.round(s.sEl / per * 24);
+    const pips = Array.from({ length: 24 }, (_, i) => i < lit ? { c: '#FFB547', g: '0 0 6px rgba(255,160,50,.7)' } : { c: '#1C1810', g: 'none' });
+
+    return {
+      time: now.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }),
+      date: now.toLocaleDateString('en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }),
+      svgRef: (el) => { this.svgEl = el; },
+      vb: vb.map((v) => v.toFixed(2)).join(' '),
+      f1: ((zoomed ? 16 : 13) * k).toFixed(2), f2: (13.5 * k).toFixed(2), fs: ((zoomed ? 18 : 15) * k).toFixed(2), hw: (4 * k).toFixed(2), o2: zoomed ? 1 : 0,
+      rc: (3.2 * k).toFixed(2), rb: ((zoomed ? 3 : 1.8) * k).toFixed(2), ri: ((zoomed ? 8 : 5.5) * k).toFixed(2),
+      wmGlow: zoomed ? 22 : 13, waGlow: zoomed ? 12 : 6, wm: zoomed ? 8 : 4.5, wmCase: zoomed ? 12 : 7, wmFlow: zoomed ? 3.2 : 2.2,
+      wa: zoomed ? 3 : 1.5, waCase: zoomed ? 5 : 2.6, waFlow: zoomed ? 1.8 : 1.2,
+      ...((open) => ({ cardW: open ? 520 : 360, cardPad: open ? '14px 22px 16px' : '10px 18px 12px', nameSize: open ? 56 : 30, detailMax: open ? 160 : 0, detailOp: open ? 1 : 0, pipGap: open ? 14 : 8 }))(s.rEl < (this.props.introSeconds ?? 8)),
+      regionNum: s.ri + 1, regionCount: REGIONS.length, region: r, nextName: REGIONS[(s.ri + 1) % REGIONS.length].name,
+      rProg: Math.round(s.rEl / tour * 100), rTrans: s.rEl > 0 ? 'width 1s linear' : 'none',
+      boardTop: s.rEl < (this.props.introSeconds ?? 8) ? 380 : 190,
+      board, boardOp: isUK ? 1 : 0, boardX: isUK ? 0 : -40, oSea: zoomed ? 0 : 1, fSea: (17 * k).toFixed(2),
+      regionChips, regionPips, setTabs, pips, tiles,
+      isFlow: s.si === 0, isDisruption: s.si === 1, isJourneys: s.si === 2, isMix: s.si === 3,
+      hasFlow: !!r.veh, noFlow: !r.veh, typPts: typPts.join(' '), todayPts: todayPts.join(' '), peakNote,
+      delays, delayNote: r.id === 'ni' ? 'as reported in incident notices' : 'extra minutes vs normal',
+      journeys, hasJourneys: journeys.length > 0, noJourneys: journeys.length === 0,
+      hasMix: !!r.mix, noMix: !r.mix, mix: r.mix ? { cars: r.mix[0], vans: r.mix[1], hgv: r.mix[2], other: r.mix[3] } : { cars: 0, vans: 0, hgv: 0, other: 0 },
+      feed,
+      mapInc: INCIDENTS.map((e) => { const [x, y] = PROJ(e.lon, e.lat); return { x: x.toFixed(1), y: y.toFixed(1), color: e.color }; }),
+      dataTag: (typeof LIVE_META !== 'undefined' && LIVE_META.tag) || 'Sample data · design mock',
+      tagColor: (typeof LIVE_META !== 'undefined' && LIVE_META.live) ? '#FFB547' : '#B9A17A',
+      tagBorder: (typeof LIVE_META !== 'undefined' && LIVE_META.live) ? '#8A6A2E' : '#5C4E36',
+      rootClass: (this.props.animate ?? true) ? '' : 'still'
+    };
+  }
+}
+</script>
+</body>
+</html>
