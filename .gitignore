@@ -7,3 +7,5 @@ map/.cache/
 map/build/
 .DS_Store
 .vercel
+streamer/.env
+streamer/out/

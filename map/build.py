@@ -215,7 +215,9 @@ for tier in ('a', 'm'):
         if st != N and not (tier == 'a' and st == F):
             flow.append('<use class="flow" href="#%s" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="{{%sFlow}}" style="animation-duration: %s"/>' % (rid, w, DUR[st]))
 roads = ('<defs>' + ''.join(defs) + '</defs>\n<g fill="none" stroke-linecap="round" stroke-linejoin="round">\n' +
-         '\n'.join(glow + casing + colour + flow) + '\n</g>')
+         '\n'.join(glow + casing + colour) + '\n</g>')
+# Moving dashes live in their own thin SVG layer so the browser only repaints them, not the whole map.
+roads_flow = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">\n' + '\n'.join(flow) + '\n</g>'
 
 # snap shield labels onto the real road with that ref
 def snap(ref, lon, lat):
@@ -351,7 +353,7 @@ land_extra = ('<g style="opacity: {{oSea}}; transition: opacity 1.2s">'
     '<path d="%s" fill="none" stroke="#2A3C4B" stroke-width="1" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/>' % ''.join(grat) +
     '<g font-family="Big Shoulders Stencil, Barlow Condensed, sans-serif" font-weight="800" font-size="{{fSea}}" fill="#2C3D4C" style="letter-spacing: .45em">' + seas + '</g></g>\n')
 
-html = (tpl.replace('%%LAND%%', land + land_extra).replace('%%ROADS%%', roads).replace('%%BUSES%%', buses)
+html = (tpl.replace('%%LAND%%', land + land_extra).replace('%%ROADS%%', roads).replace('%%FLOW%%', roads_flow).replace('%%BUSES%%', buses)
         .replace('%%INCIDENTS%%', incs).replace('%%LABELS%%', lab).replace('%%INC_JSON%%', inc_js).replace('%%REGIONS%%', open(os.path.join(HERE, 'regions.js.txt')).read()))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w').write(html)
