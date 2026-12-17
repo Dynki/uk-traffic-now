@@ -6,14 +6,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 3000);
-// Same exact-path rewrites as Vercel (vercel.json), e.g. / → /traffic/.
-const REWRITES = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).rewrites || [];
+// Same exact-path rewrites as Vercel (vercel.json), e.g. / → /traffic/. Re-read on each request.
+const rewrites = () => JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).rewrites || [];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   try {
-    for (const r of REWRITES) if (url.pathname === r.source) url.pathname = r.destination;
+    for (const r of rewrites()) if (url.pathname === r.source) url.pathname = r.destination;
     if (url.pathname.startsWith('/api/')) {
       const file = path.join(root, url.pathname.replace(/\/+$/, '') + '.js');
       if (!file.startsWith(path.join(root, 'api') + path.sep) || !fs.existsSync(file)) { res.writeHead(404).end('not found'); return; }
@@ -34,4 +34,4 @@ http.createServer(async (req, res) => {
     console.error(err);
     res.writeHead(500).end(String(err));
   }
-}).listen(PORT, () => console.log(`Channels on http://localhost:${PORT}/ (traffic at /traffic/)`));
+}).listen(PORT, () => console.log(`Channels on http://localhost:${PORT}/ (/traffic/, /sky/)`));

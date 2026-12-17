@@ -8,3 +8,6 @@ docs
 channels/*/map
 channels/*/branding
 channels/*/page.mjs
+channels/*/page.dc.html
+channels/*/build.mjs
+channels/*/.cache

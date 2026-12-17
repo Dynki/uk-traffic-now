@@ -57,7 +57,8 @@ ${body}
 ${script}
 </script>
 <script src="/core/sound.js"></script>
-${cfg.scripts.map((s) => `<script src="${base}${s}"></script>`).join('\n')}
+${cfg.scripts.map((s) => `<script src="${base}${s}"></script>`)
+  .concat((cfg.modules || []).map((s) => `<script type="module" src="${base}${s}"></script>`)).join('\n')}
 <script>DC.boot(); ${cfg.boot}</script>
 </body>
 </html>

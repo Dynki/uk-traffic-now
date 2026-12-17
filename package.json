@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build:page": "node scripts/make-page.mjs",
-    "build:traffic": "bash channels/traffic/map/build.sh && node scripts/make-page.mjs traffic"
+    "build:traffic": "bash channels/traffic/map/build.sh && node scripts/make-page.mjs traffic",
+    "build:sky": "node channels/sky/build.mjs"
   }
 }

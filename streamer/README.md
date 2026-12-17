@@ -68,8 +68,8 @@ Settings in each `<channel>.env`: `YOUTUBE_STREAM_KEY`, `PAGE_URL`, `VIDEO_BITRA
 ## Add another channel's stream
 
 1. In YouTube Studio, create a stream key for it (one per stream, even on the same YouTube channel).
-2. Copy `traffic.env.example` to `<channel>.env`, set `PAGE_URL` to the channel's page and paste the key.
-3. Add a service for it in `docker-compose.yml` (there's a commented example), then `docker compose up -d`.
+2. Copy `<channel>.env.example` (or `traffic.env.example`) to `<channel>.env`, check `PAGE_URL` and paste the key.
+3. Add or uncomment its service in `docker-compose.yml` (the sky one is there, commented out), then `docker compose up -d`.
 
 ## Test without streaming
 

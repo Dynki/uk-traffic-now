@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK Sky Now</title>
+<link rel="icon" href="/sky/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/sky/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/sky/apple-touch-icon.png">
+<meta name="theme-color" content="#04060C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#04060C}
+.root{position:relative;width:1920px;height:1080px;overflow:hidden;box-sizing:border-box;padding:30px 40px 26px;background:radial-gradient(1500px 1000px at 50% 42%,#0C1426 0%,#070B16 58%,#04060C 100%);color:#DDE7F5;font-family:'IBM Plex Sans',Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:18px}
+.root::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(150,185,255,.09) 1px,transparent 1.5px);background-size:9px 9px;pointer-events:none}
+.mono{font-family:'IBM Plex Mono',monospace;text-transform:uppercase}
+.dots{font-family:'Doto','IBM Plex Mono',monospace;font-weight:900}
+.disp{font-family:'Big Shoulders Display','Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase}
+header.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;height:56px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:18px}
+.brand h1{margin:0;font-size:50px;letter-spacing:.08em;color:#EEF4FF;text-shadow:0 0 22px rgba(120,190,255,.35)}
+.livetag{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:#9FD8FF;text-shadow:0 0 8px rgba(110,190,255,.5)}
+.livedot{width:10px;height:10px;background:#9FD8FF;box-shadow:0 0 8px #9FD8FF;animation:livedot 1.6s ease-in-out infinite}
+@keyframes livedot{50%{opacity:.3}}
+.datatag{font-size:14px;font-weight:600;padding:4px 10px;border:1px dashed}
+.clock{display:flex;align-items:baseline;gap:20px}
+.clock .dots{font-size:46px;color:#9FD8FF;text-shadow:0 0 14px rgba(110,190,255,.55)}
+.clock .mono{font-size:18px;color:#7F93B5}
+.main{position:relative;display:flex;gap:24px;flex:1 1 auto;min-height:0}
+.col{display:flex;flex-direction:column;gap:20px;min-height:0}
+.col.left{width:380px;flex:none}
+.col.right{width:556px;flex:none}
+.panel{position:relative;background:rgba(8,13,25,.88);border:1px solid #16213A;display:flex;flex-direction:column;min-height:0}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 18px;background:#050912;border-bottom:1px solid #16213A;font-size:16px;letter-spacing:.16em;color:#5C6D8E;white-space:nowrap}
+.strip .mono{font-size:13px;letter-spacing:.04em;font-weight:500}
+.label{font-size:13px;color:#5C6D8E;letter-spacing:.02em}
+.sky{flex:1 1 auto;min-width:0}
+.skybox{position:relative;flex:1 1 auto;min-height:0}
+.skybox canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.corner{position:absolute;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;font-size:13px;line-height:1.5;color:#7387AA;pointer-events:none}
+.now h2{margin:2px 0 4px;font-size:58px;line-height:1;letter-spacing:.03em;color:#EEF4FF;text-shadow:0 0 22px rgba(120,190,255,.35)}
+.pill{display:inline-block;padding:3px 9px;font-size:14px;font-weight:600;border:1px solid}
+.bar{height:3px;background:#101A2E;margin-top:12px}
+.bar>div{height:100%;background:#9FD8FF;box-shadow:0 0 6px #9FD8FF;transition:width 1s linear}
+.cities{display:flex;flex-direction:column;gap:8px;padding:12px 18px 12px}
+.crow{display:grid;grid-template-columns:100px 1fr 78px;align-items:center;gap:10px;font-size:14px;color:#8EA0C0;white-space:nowrap}
+.crow.on{color:#EEF4FF}
+.crow.on .cname{color:#9FD8FF;text-shadow:0 0 8px rgba(110,190,255,.5)}
+.cells{display:flex;gap:2px;height:14px}
+.cells>span{flex:1 1 0}
+.cnote{text-align:right;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #16213A}
+.tile{padding:12px 12px 10px;border-right:1px solid #111A2E}
+.tile:last-child{border-right:0}
+.tile .disp{font-size:17px;letter-spacing:.1em;color:#7C8DAE}
+.tile .dots{font-size:34px;line-height:1.15;color:#9FD8FF;text-shadow:0 0 12px rgba(110,190,255,.45);white-space:nowrap}
+.tile .mono{font-size:12px;color:#55678A;white-space:nowrap}
+.cloud{padding:12px 18px 14px}
+.cloudcells{display:flex;gap:3px;height:34px;margin:8px 0 6px}
+.cloudcells>span{flex:1 1 0;position:relative}
+.cloudcells>span>i{position:absolute;left:0;right:0;bottom:-18px;font-style:normal;font-size:11px;color:#55678A;text-align:center;font-family:'IBM Plex Mono',monospace}
+.moonrow{display:flex;gap:0;flex:1 1 auto;min-height:0}
+.moonbox{width:186px;flex:none;padding:14px 16px;border-right:1px solid #111A2E;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ptable{flex:1 1 auto;padding:10px 16px;display:flex;flex-direction:column;justify-content:space-around}
+.prow{display:grid;grid-template-columns:96px 1fr 120px 46px;gap:8px;align-items:center;font-size:14px;color:#8EA0C0;padding:5px 0;border-bottom:1px dashed #131D33}
+.prow:last-child{border-bottom:0}
+.prow .pn{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.aur{display:grid;grid-template-columns:200px 1fr;flex:1 1 auto;min-height:0}
+.aur .status{padding:12px 16px;border-right:1px solid #111A2E;display:flex;flex-direction:column;gap:4px}
+.kp{padding:12px 16px 10px;display:flex;flex-direction:column}
+.kpbars{display:flex;gap:4px;align-items:flex-end;flex:1 1 auto;min-height:60px;position:relative;border-bottom:1px solid #1D2A45}
+.kpbars>span{flex:1 1 0;min-height:2px}
+.iss svg{display:block}
+footer.bottom{position:relative;display:flex;justify-content:space-between;gap:24px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;font-size:14px;color:#56688B;white-space:nowrap;flex-shrink:0}
+footer.bottom b{color:#9FD8FF;font-weight:600}
+.still .livedot{animation:none}
+</style>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #04060C; }
+/* A fixed, clipped viewport stops the 1920px frame from widening the page on phones. */
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#sizer { position: relative; width: 100%; height: 100%; overflow: hidden; }
+/* Portrait phones: a narrow 744px-wide frame, stacked and scrolling. */
+body.portrait #viewport { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+body.portrait #stage { width: 744px; height: auto; }
+body.portrait .root { width: 744px !important; height: auto !important; padding: 20px 24px 22px !important; gap: 20px !important; }
+body.portrait header.top { height: auto !important; flex-wrap: wrap; row-gap: 12px; }
+body.portrait header.top .brand { flex-wrap: wrap; row-gap: 10px; }
+body.portrait header.top .clock .mono { display: none; }
+body.portrait .main { flex-direction: column !important; gap: 20px !important; }
+body.portrait .sky { order: -1; height: 800px; flex: none !important; }
+body.portrait .col.left, body.portrait .col.right { width: auto !important; }
+body.portrait .corner { font-size: 12px; max-width: 200px; }
+body.portrait .iss svg { width: 100%; height: auto; }
+body.portrait footer.bottom { flex-direction: column; white-space: normal !important; gap: 6px; }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="sizer"><div id="stage"></div></div></div>
+<template id="tpl">
+<div class="root {{rootClass}}">
+
+<header class="top">
+<div class="brand">
+<svg width="50" height="50" viewBox="0 0 56 56" aria-hidden="true"><g fill="#EEF4FF"><rect x="14" y="8" width="5" height="5"/><rect x="9" y="13" width="5" height="5"/><rect x="5" y="19" width="5" height="5"/><rect x="4" y="25" width="5" height="5"/><rect x="5" y="31" width="5" height="5"/><rect x="9" y="37" width="5" height="5"/><rect x="14" y="42" width="5" height="5"/><rect x="20" y="45" width="5" height="5"/><rect x="26" y="46" width="5" height="5"/><rect x="32" y="45" width="5" height="5"/><rect x="38" y="42" width="5" height="5"/><rect x="21" y="16" width="5" height="5"/><rect x="18" y="22" width="5" height="5"/><rect x="18" y="28" width="5" height="5"/><rect x="21" y="34" width="5" height="5"/><rect x="27" y="38" width="5" height="5"/><rect x="33" y="38" width="5" height="5"/></g><g fill="#9FD8FF"><rect x="40" y="10" width="4" height="4"/><rect x="40" y="18" width="4" height="4"/><rect x="36" y="14" width="4" height="4"/><rect x="44" y="14" width="4" height="4"/><rect x="40" y="14" width="4" height="4"/><rect x="47" y="27" width="3" height="3"/><rect x="31" y="24" width="3" height="3"/></g></svg>
+<h1 class="disp">UK Sky Now</h1>
+<span class="livetag mono"><span class="livedot"></span>Live sky over Britain</span>
+<span class="datatag mono" style="color: {{tagColor}}; border-color: {{tagBorder}}">{{dataTag}}</span>
+</div>
+<div class="clock"><span class="dots">{{time}}</span><span class="mono">{{date}}</span></div>
+</header>
+
+<div class="main">
+
+<div class="col left">
+<section class="panel now" aria-label="Now showing">
+<div class="strip disp"><span>Now showing</span><span>City {{cityNum}} / {{cityCount}}</span></div>
+<div style="padding: 10px 18px 14px">
+<h2 class="disp">{{city.name}}</h2>
+<div class="mono" style="font-size: 15px; color: #7F93B5">{{coords}} · Looking straight up</div>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 10px">
+<span class="pill mono" style="color: {{phase.color}}; border-color: {{phase.color}}; text-shadow: 0 0 8px {{phase.glow}}">{{phase.label}}</span>
+<span class="mono" style="font-size: 14px; color: #7F93B5">{{phase.note}}</span>
+</div>
+<div class="mono" style="font-size: 15px; font-weight: 600; color: #9FD8FF; margin-top: 10px; text-shadow: 0 0 8px rgba(110,190,255,.45)">Next ▸ {{nextCity}}</div>
+<div class="bar"><div style="width: {{tourPct}}%"></div></div>
+</div>
+</section>
+
+<section class="panel" aria-label="Clear skies tonight" style="flex: 1 1 auto">
+<div class="strip disp"><span>Clear skies tonight</span><span class="mono">18:00 → 06:00</span></div>
+<div class="cities mono">
+<sc-for list="{{cities}}" as="c">
+<div class="{{c.cls}}"><span class="cname" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span><span class="cells"><sc-for list="{{c.cells}}" as="k"><span style="background: {{k}}"></span></sc-for></span><span class="cnote" style="color: {{c.noteColor}}">{{c.note}}</span></div>
+</sc-for>
+</div>
+<div class="mono label" style="padding: 0 18px 12px; display: flex; gap: 14px"><span><span style="color: #0E1B33">■</span> Clear</span><span><span style="color: #3C4A63">■</span> Part cloud</span><span><span style="color: #7A869B">■</span> Cloudy</span><span style="margin-left: auto">Open-Meteo forecast</span></div>
+</section>
+
+<section class="panel iss" aria-label="International Space Station">
+<div class="strip disp"><span>Space station</span><span class="mono">{{iss.state}}</span></div>
+<div style="padding: 12px 18px 0">
+<svg ref="{{mapRef}}" width="342" height="171" viewBox="0 0 360 180" aria-hidden="true" style="background: #07101F; border: 1px solid #16213A">
+<g class="land" fill="#1B2A47"></g>
+<path d="{{iss.night}}" fill="#000" fill-opacity=".42"/>
+<path d="{{iss.track}}" fill="none" stroke="#9FD8FF" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="176.5" y="34" width="5" height="5" fill="none" stroke="#FFB547" stroke-width="1.2"/>
+<circle cx="{{iss.x}}" cy="{{iss.y}}" r="9" fill="#9FD8FF" fill-opacity=".18"/>
+<circle cx="{{iss.x}}" cy="{{iss.y}}" r="4" fill="#EEF4FF" stroke="#9FD8FF" stroke-width="1.5"/>
+</svg>
+</div>
+<div style="padding: 8px 18px 12px">
+<div class="mono" style="font-size: 12px; color: #7F93B5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{iss.where}}</div>
+<div class="mono" style="font-size: 15px; color: #EEF4FF; margin-top: 5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{iss.headline}}</div>
+<div class="mono" style="font-size: 13px; color: #7F93B5; margin-top: 3px">{{iss.detail}}</div>
+</div>
+</section>
+</div>
+
+<section class="panel sky" aria-label="Sky chart">
+<div class="strip disp"><span>The sky above {{city.name}} · live</span><span class="mono">Looking up · north at top</span></div>
+<div class="skybox">
+<canvas ref="{{skyRef}}"></canvas>
+<canvas ref="{{overRef}}"></canvas>
+<div class="corner" style="left: 18px; top: 14px; max-width: 230px"><span style="color: #9FD8FF">Look for</span><br>{{tip}}</div>
+<div class="corner" style="right: 18px; top: 14px; text-align: right">{{skyNow}}<br>Moon {{moon.pct}}% lit</div>
+<div class="corner" style="left: 18px; bottom: 14px"><span style="color: #3E5F92">——</span> Constellations<br><span style="color: #8A6A2E">- - -</span> Path of Sun &amp; planets</div>
+<div class="corner" style="right: 18px; bottom: 14px; text-align: right">Stars to magnitude 5.6<br>Calculated live for {{city.name}}</div>
+</div>
+</section>
+
+<div class="col right">
+<section class="panel" aria-label="Tonight">
+<div class="strip disp"><span>Tonight in {{city.name}}</span><span class="mono">{{nightLen}}</span></div>
+<div class="tiles">
+<sc-for list="{{tiles}}" as="t"><div class="tile"><div class="disp">{{t.label}}</div><div class="dots">{{t.value}}</div><div class="mono">{{t.note}}</div></div></sc-for>
+</div>
+<div class="cloud">
+<div style="display: flex; justify-content: space-between" class="mono label"><span>Cloud cover tonight</span><span style="color: {{cloud.noteColor}}">{{cloud.note}}</span></div>
+<div class="cloudcells"><sc-for list="{{cloud.cells}}" as="k"><span style="background: {{k.bg}}" title="{{k.title}}"><i>{{k.label}}</i></span></sc-for></div>
+</div>
+</section>
+
+<section class="panel" aria-label="Moon and planets" style="flex: 1 1 auto">
+<div class="strip disp"><span>Moon &amp; planets</span><span class="mono">{{moon.next}}</span></div>
+<div class="moonrow">
+<div class="moonbox">
+<svg width="118" height="118" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="52" fill="#141B2B"/><path d="{{moon.path}}" fill="#EDE7D6"/><circle r="52" fill="none" stroke="#2A3550" stroke-width="1.5"/></svg>
+<div class="disp" style="font-size: 22px; letter-spacing: .06em; color: #EEF4FF">{{moon.name}}</div>
+<div class="mono" style="font-size: 13px; color: #7F93B5">{{moon.pct}}% lit · {{moon.where}}</div>
+<div class="mono" style="font-size: 12px; color: #55678A">{{moon.rise}}</div>
+</div>
+<div class="ptable mono">
+<sc-for list="{{planets}}" as="p">
+<div class="prow"><span class="pn" style="color: {{p.color}}; opacity: {{p.op}}">{{p.name}}</span><span style="color: {{p.whereColor}}">{{p.where}}</span><span>{{p.event}}</span><span style="text-align: right">{{p.mag}}</span></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="panel" aria-label="Aurora">
+<div class="strip disp"><span>Aurora watch</span><span class="mono">{{aurora.updated}}</span></div>
+<div class="aur">
+<div class="status">
+<div class="disp" style="font-size: 44px; line-height: 1; color: {{aurora.color}}; text-shadow: 0 0 16px {{aurora.glow}}">{{aurora.word}}</div>
+<div class="mono" style="font-size: 12px; line-height: 1.45; color: #8EA0C0">{{aurora.meaning}}</div>
+</div>
+<div class="kp">
+<div style="display: flex; justify-content: space-between; align-items: baseline" class="mono label"><span>Kp index <span class="dots" style="font-size: 30px; color: {{kp.color}}; margin-left: 6px">{{kp.now}}</span></span><span>{{kp.note}}</span></div>
+<div class="kpbars"><sc-for list="{{kp.bars}}" as="b"><span style="height: {{b.h}}%; background: {{b.bg}}; opacity: {{b.op}}"></span></sc-for></div>
+<div class="mono label" style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px"><span>24 h ago</span><span style="color: #9FD8FF">Now</span><span>Next 24 h</span></div>
+</div>
+</div>
+</section>
+</div>
+
+</div>
+
+<footer class="bottom"><span><b>Coming up ▸</b> {{events}}</span><span>{{credits}}</span></footer>
+</div>
+</template>
+<script>window.DC_DEFAULTS = {"tourSeconds":120,"animate":true};</script>
+<script src="/core/runtime.js"></script>
+<script>
+// Keep in step with channels/sky/lib/cities.js (same ids and order).
+const CITIES = [
+  { id: 'lon', name: 'London', lat: 51.507, lon: -0.128 },
+  { id: 'cdf', name: 'Cardiff', lat: 51.481, lon: -3.179 },
+  { id: 'bham', name: 'Birmingham', lat: 52.486, lon: -1.89 },
+  { id: 'man', name: 'Manchester', lat: 53.481, lon: -2.243 },
+  { id: 'bel', name: 'Belfast', lat: 54.597, lon: -5.93 },
+  { id: 'ncl', name: 'Newcastle', lat: 54.978, lon: -1.617 },
+  { id: 'edi', name: 'Edinburgh', lat: 55.953, lon: -3.188 },
+  { id: 'inv', name: 'Inverness', lat: 57.478, lon: -4.224 },
+  { id: 'ler', name: 'Lerwick', lat: 60.155, lon: -1.145 }
+];
+const PLANETS = [['mercury', 'Mercury', '#D9C7B0'], ['venus', 'Venus', '#FFF4D2'], ['mars', 'Mars', '#FF8A5C'], ['jupiter', 'Jupiter', '#FFE2B0'], ['saturn', 'Saturn', '#F3D98E']];
+// Annual meteor shower peaks: [month, day, name, typical rate per hour under dark skies]
+const SHOWERS = [[1, 3, 'Quadrantids', 110], [4, 22, 'Lyrids', 18], [5, 6, 'Eta Aquariids', 40], [8, 12, 'Perseids', 100], [10, 8, 'Draconids', 10], [10, 21, 'Orionids', 20], [11, 17, 'Leonids', 15], [12, 14, 'Geminids', 150], [12, 22, 'Ursids', 10]];
+const AURORA = {
+  green: ['No activity', '#57F5A8', 'rgba(87,245,168,.45)', 'No significant activity. Aurora unlikely tonight.'],
+  yellow: ['Minor', '#FFE066', 'rgba(255,224,102,.45)', 'Minor activity. Aurora may be seen by eye from Scotland, and by camera further south.'],
+  amber: ['Possible', '#FFB547', 'rgba(255,181,71,.5)', 'Aurora possible by eye from Scotland, northern England and Northern Ireland.'],
+  red: ['Likely', '#FF4D6A', 'rgba(255,77,106,.55)', 'Aurora likely by eye and camera from anywhere in the UK.']
+};
+const TZ = 'Europe/London';
+// Testing options: ?at=2026-12-24T22:00Z shows the sky at that moment (the clock runs on from there);
+// ?city=edi starts the tour at that city.
+const QS = new URLSearchParams(location.search);
+const OFFSET = QS.get('at') && !isNaN(Date.parse(QS.get('at'))) ? Date.parse(QS.get('at')) - Date.now() : 0;
+const nowMs = () => Date.now() + OFFSET;
+const RAD = Math.PI / 180;
+const HOUR = 3600000, DAY = 86400000;
+const fmtT = (t) => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtD = (t) => new Date(t).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ });
+const hourOf = (t) => +new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false });
+function when(t, now) {
+  if (t == null) return '—';
+  const d = dayKey(t);
+  if (d === dayKey(now)) return fmtT(t);
+  if (d === dayKey(now + DAY)) return 'Tmrw ' + fmtT(t);
+  return fmtD(t) + ' ' + fmtT(t);
+}
+const coordText = (c) => Math.abs(c.lat).toFixed(2) + '°' + (c.lat >= 0 ? 'N' : 'S') + ' ' + Math.abs(c.lon).toFixed(2) + '°' + (c.lon >= 0 ? 'E' : 'W');
+
+// Star colour from B–V index, blue-white to orange.
+function bvColor(bv) {
+  const stops = [[-0.3, [155, 184, 255]], [0, [202, 216, 255]], [0.4, [246, 244, 255]], [0.8, [255, 241, 214]], [1.2, [255, 217, 168]], [1.7, [255, 179, 122]]];
+  if (bv <= stops[0][0]) return 'rgb(' + stops[0][1] + ')';
+  for (let i = 1; i < stops.length; i++) {
+    if (bv <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i], k = (bv - a) / (b - a);
+      return 'rgb(' + ca.map((v, j) => Math.round(v + (cb[j] - v) * k)).join(',') + ')';
+    }
+  }
+  return 'rgb(' + stops[stops.length - 1][1] + ')';
+}
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+const rgb = (c, a) => a == null ? `rgb(${c.join(',')})` : `rgba(${c.join(',')},${a})`;
+// Sky colour (centre, horizon) by the Sun's altitude.
+const SKY = [[10, [30, 76, 136], [86, 132, 182]], [0, [24, 58, 108], [70, 104, 146]], [-4, [18, 40, 84], [44, 64, 104]], [-8, [10, 24, 54], [20, 38, 70]], [-13, [6, 14, 34], [11, 22, 46]], [-18, [4, 8, 19], [8, 15, 30]]];
+function skyColors(alt) {
+  if (alt >= SKY[0][0]) return [SKY[0][1], SKY[0][2]];
+  for (let i = 1; i < SKY.length; i++) {
+    if (alt >= SKY[i][0]) {
+      const k = (SKY[i - 1][0] - alt) / (SKY[i - 1][0] - SKY[i][0]);
+      return [mix(SKY[i - 1][1], SKY[i][1], k), mix(SKY[i - 1][2], SKY[i][2], k)];
+    }
+  }
+  return [SKY[SKY.length - 1][1], SKY[SKY.length - 1][2]];
+}
+// How much of the starry sky is visible: 0.16 in daylight up to 1 in full darkness.
+const darkness = (alt) => alt >= 0 ? 0.16 : alt <= -18 ? 1 : 0.16 + 0.84 * (-alt / 18);
+function phaseOf(alt) {
+  if (alt > 0) return { label: 'Daylight', color: '#FFD98A', glow: 'rgba(255,217,138,.5)' };
+  if (alt > -6) return { label: 'Civil twilight', color: '#FFB98A', glow: 'rgba(255,185,138,.45)' };
+  if (alt > -12) return { label: 'Nautical twilight', color: '#B9A7FF', glow: 'rgba(185,167,255,.45)' };
+  if (alt > -18) return { label: 'Astro twilight', color: '#8FB5FF', glow: 'rgba(143,181,255,.45)' };
+  return { label: 'Dark sky', color: '#9FD8FF', glow: 'rgba(110,190,255,.5)' };
+}
+function cloudColor(c) {
+  if (c == null) return '#0B1222';
+  const k = Math.max(0, Math.min(1, c / 100));
+  return rgb(mix([14, 27, 51], [122, 134, 155], k));
+}
+// SVG path of the Moon's lit part on a circle of radius r (northern-hemisphere view, waxing lit on the right).
+function moonPath(age, r) {
+  const a = ((age % 360) + 360) % 360;
+  const waxing = a < 180, crescent = a < 90 || a > 270;
+  const rx = Math.abs(Math.cos(a * RAD)) * r;
+  const s1 = waxing ? 1 : 0, s2 = waxing ? (crescent ? 0 : 1) : (crescent ? 1 : 0);
+  return `M0,${-r} A${r},${r} 0 0 ${s1} 0,${r} A${rx.toFixed(2)},${r} 0 0 ${s2} 0,${-r} Z`;
+}
+const kpColor = (k) => k >= 6 ? '#FF4D6A' : k >= 5 ? '#FFB547' : k >= 4 ? '#FFE066' : '#57F5A8';
+
+class Component extends DCLogic {
+  componentDidMount() {
+    const C = window.SKY_CATALOG;
+    const prec = Astro.precessor(nowMs());
+    const vec = (ra, dec) => { const p = prec(ra, dec); return [p.ra * RAD, Math.sin(p.dec * RAD), Math.cos(p.dec * RAD)]; };
+    this.stars = C.stars.map(([ra, dec, mag, bv]) => ({ v: vec(ra, dec), mag, col: bvColor(bv), r: Math.max(0.7, 4.3 - 0.72 * mag) }));
+    this.starLabels = C.labels.map(([i, name]) => ({ s: this.stars[i], name }));
+    this.lines = C.lines.map((seg) => { const out = []; for (let i = 0; i < seg.length; i += 2) out.push(vec(seg[i], seg[i + 1])); return out; });
+    this.cons = C.cons.map(([name, ra, dec]) => ({ name, v: vec(ra, dec) }));
+    this.mw = C.mw.map((level) => level.map((poly) => { const out = []; for (let i = 0; i < poly.length; i += 2) out.push(vec(poly[i], poly[i + 1])); return out; }));
+    this.live = null;
+    this.cityData = null;
+    this.board = [];
+    this.lastIssUp = false;
+    this.lastAurora = null;
+    this.setState({ ci: Math.max(0, CITIES.findIndex((c) => c.id === QS.get('city'))), el: 0 });
+    this.compute();
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.pull();
+    this.pullTimer = setInterval(() => this.pull(), 180000);
+    this.loadTle();
+    this.tleTimer = setInterval(() => this.loadTle(), 6 * HOUR);
+    addEventListener('iss-module', () => this.loadTle());
+    addEventListener('iss-ready', () => { this.compute(); this.drawOver(); });
+    this.onLayout = () => { this.sizeCanvases(); this.drawSky(); this.drawOver(); };
+    addEventListener('dc-layout', this.onLayout);
+    addEventListener('resize', this.onLayout);
+    setTimeout(this.onLayout, 50);
+    document.fonts && document.fonts.ready.then(() => this.drawSky());
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearInterval(this.pullTimer); clearInterval(this.tleTimer); removeEventListener('dc-layout', this.onLayout); removeEventListener('resize', this.onLayout); }
+  st() { return Object.assign({ ci: 0, el: 0 }, this.state || {}); }
+
+  // ---------- refs ----------
+  get skyRef() { return (el) => { this.skyEl = el; }; }
+  get overRef() { return (el) => { this.overEl = el; }; }
+  get mapRef() { return (el) => { el.querySelector('.land').innerHTML = `<path d="${window.SKY_CATALOG.land}"/>`; }; }
+
+  // ---------- data ----------
+  async pull() {
+    try {
+      const res = await fetch('/api/sky/live', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      this.live = await res.json();
+      const s = this.live.aurora && this.live.aurora.status;
+      const rank = { green: 0, yellow: 1, amber: 2, red: 3 };
+      if (this.lastAurora != null && s && rank[s] > rank[this.lastAurora] && window.Soundtrack) window.Soundtrack.chime('aurora');
+      this.lastAurora = s || this.lastAurora;
+    } catch (err) {
+      console.warn('[sky] live feeds unavailable, keeping last data:', err);
+      if (!this.live) this.live = { sources: [], failed: true };
+    }
+    this.computeBoard();
+    this.setState({});
+  }
+  async loadTle() {
+    if (!window.ISS) return; // the module will call again once it has loaded
+    try {
+      const res = await fetch('/api/sky/tle');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      window.ISS.load(d.l1, d.l2);
+      this.tleSource = d.source;
+    } catch (err) {
+      console.warn('[sky] no ISS orbit data:', err);
+    }
+  }
+  cloudAt(id, t) {
+    const c = this.live && this.live.clouds && this.live.clouds[id];
+    if (!c) return null;
+    const i = Math.floor((t - Date.parse(c.start)) / HOUR);
+    return i >= 0 && i < c.cover.length ? c.cover[i] : null;
+  }
+
+  // Tonight's window for a city: from the sunset before now (if it's dark) or the next sunset, to the next sunrise.
+  nightFor(city, now) {
+    const ev = Astro.riseSet('sun', now - 20 * HOUR, 48, city.lat, city.lon);
+    const sunUp = Astro.bodyAlt('sun', now, city.lat, city.lon).alt > -0.27;
+    const sets = ev.filter((e) => !e.rising), rises = ev.filter((e) => e.rising);
+    const set = sunUp ? sets.find((e) => e.t > now) : sets.filter((e) => e.t <= now).pop();
+    const rise = set && rises.find((e) => e.t > set.t);
+    if (!set || !rise) return null;
+    const dark = Astro.crossings((t) => Astro.bodyAlt('sun', t, city.lat, city.lon).alt, -18, set.t, (rise.t - set.t) / HOUR);
+    const naut = Astro.crossings((t) => Astro.bodyAlt('sun', t, city.lat, city.lon).alt, -12, set.t, (rise.t - set.t) / HOUR);
+    return {
+      set: set.t, rise: rise.t,
+      darkFrom: (dark.find((e) => !e.rising) || {}).t, darkTo: (dark.find((e) => e.rising) || {}).t,
+      nautFrom: (naut.find((e) => !e.rising) || {}).t, nautTo: (naut.find((e) => e.rising) || {}).t
+    };
+  }
+
+  // The clear-skies board: 12 hourly cells from 18:00 to 06:00 UK time, tonight.
+  computeBoard() {
+    const now = nowMs();
+    // 18:00 UK time this evening, or yesterday evening's if it's before 06:00. UK offsets are whole hours.
+    const h = hourOf(now);
+    const start = Math.floor(now / HOUR) * HOUR + (18 - h - (h < 6 ? 24 : 0)) * HOUR;
+    this.board = CITIES.map((c) => {
+      const night = this.nightFor(c, now);
+      const cells = [], covers = [];
+      let clear = 0;
+      for (let k = 0; k < 12; k++) {
+        const t = start + k * HOUR + HOUR / 2;
+        const cov = this.cloudAt(c.id, t);
+        covers.push(cov);
+        cells.push(cloudColor(cov));
+        const darkNow = night && (night.nautFrom ? t >= night.nautFrom && t <= night.nautTo : t >= night.set && t <= night.rise);
+        if (cov != null && cov < 35 && darkNow) clear++;
+      }
+      return { id: c.id, name: c.name, cells, clear, known: covers.some((v) => v != null) };
+    });
+  }
+
+  compute() {
+    const now = nowMs();
+    const s = this.st();
+    const city = CITIES[s.ci];
+    const night = this.nightFor(city, now);
+    const sunNow = Astro.bodyAlt('sun', now, city.lat, city.lon);
+    const moonNow = Astro.bodyAlt('moon', now, city.lat, city.lon);
+    const moonEv = Astro.riseSet('moon', now, 30, city.lat, city.lon);
+    const planets = PLANETS.map(([id, name, color]) => {
+      const p = Astro.bodyAlt(id, now, city.lat, city.lon);
+      const ev = Astro.riseSet(id, now, 30, city.lat, city.lon);
+      return { id, name, color, alt: p.alt, az: p.az, mag: p.body.mag, elong: p.body.elong, rise: (ev.find((e) => e.rising) || {}).t, set: (ev.find((e) => !e.rising) || {}).t };
+    });
+    const passes = window.ISS && window.ISS.ready ? window.ISS.passes(city.lat, city.lon, now - 15 * 60000, 7) : [];
+    this.cityData = { city, at: now, night, sunNow, moonNow, moonEv, planets, passes, phases: Astro.nextPhases(now, 32), season: Astro.nextSeason(now) };
+    if (!this.board.length) this.computeBoard();
+    this.drawSky();
+  }
+
+  tick() {
+    const s = this.st();
+    const tour = this.props.tourSeconds ?? 120;
+    let { ci, el } = s;
+    el += 1;
+    if (el >= tour) { el = 0; ci = (ci + 1) % CITIES.length; }
+    const changed = ci !== s.ci;
+    this.state = Object.assign({}, this.state, { ci, el });
+    if (changed || !this.cityData || nowMs() - this.cityData.at > 30000) this.compute();
+    if (nowMs() - (this.boardAt || 0) > 600000) { this.boardAt = nowMs(); this.computeBoard(); }
+    this.drawOver();
+    this.setState({});
+  }
+
+  // ---------- sky chart ----------
+  sizeCanvases() {
+    for (const c of [this.skyEl, this.overEl]) {
+      if (!c) continue;
+      const w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) continue;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const scale = (c.getBoundingClientRect().width / w) || 1;
+      const k = Math.max(1, Math.min(2, dpr * scale));
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c._k = k; c._w = w; c._h = h;
+    }
+  }
+  frame(c) {
+    const w = c._w || c.clientWidth, h = c._h || c.clientHeight;
+    const R = Math.min(w, h) / 2 - 36;
+    return { w, h, R, cx: w / 2, cy: h / 2 + 4 };
+  }
+  // A projector for the current time and city: stereographic, zenith at the centre, north up, east left.
+  projector(t, city, f) {
+    const lst = (Astro.gmst(t) + city.lon) * RAD;
+    const sl = Math.sin(city.lat * RAD), cl = Math.cos(city.lat * RAD);
+    return ([ra, sd, cd]) => {
+      const H = lst - ra, cH = Math.cos(H);
+      const sAlt = sl * sd + cl * cd * cH;
+      const k = f.R / (1 + sAlt);
+      return [f.cx - k * (-Math.sin(H) * cd), f.cy - k * (cl * sd - sl * cd * cH), sAlt];
+    };
+  }
+  projAltAz(alt, az, f) {
+    const k = f.R * Math.cos(alt * RAD) / (1 + Math.sin(alt * RAD));
+    return [f.cx - k * Math.sin(az * RAD), f.cy - k * Math.cos(az * RAD)];
+  }
+  drawSky() {
+    const c = this.skyEl, d = this.cityData;
+    if (!c || !d || !c.width) return;
+    const g = c.getContext('2d');
+    const f = this.frame(c);
+    const now = nowMs();
+    const city = d.city;
+    g.setTransform(c._k, 0, 0, c._k, 0, 0);
+    g.clearRect(0, 0, f.w, f.h);
+    const sunAlt = d.sunNow.alt;
+    const dk = darkness(sunAlt);
+    const [inner, outer] = skyColors(sunAlt);
+
+    // Sky disc
+    const grad = g.createRadialGradient(f.cx, f.cy, 0, f.cx, f.cy, f.R);
+    grad.addColorStop(0, rgb(inner)); grad.addColorStop(0.75, rgb(mix(inner, outer, 0.5))); grad.addColorStop(1, rgb(outer));
+    g.save();
+    g.beginPath(); g.arc(f.cx, f.cy, f.R, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+    g.clip();
+    // Twilight glow on the horizon towards the Sun
+    if (sunAlt > -14 && sunAlt < 8) {
+      const [sx, sy] = this.projAltAz(Math.max(sunAlt, -2), d.sunNow.az, f);
+      const k = 1 - Math.abs(sunAlt + 3) / 11;
+      const gl = g.createRadialGradient(sx, sy, 0, sx, sy, f.R * 0.9);
+      gl.addColorStop(0, `rgba(255,160,90,${0.32 * k})`); gl.addColorStop(0.4, `rgba(255,120,80,${0.12 * k})`); gl.addColorStop(1, 'rgba(255,120,80,0)');
+      g.fillStyle = gl; g.fillRect(0, 0, f.w, f.h);
+    }
+    const P = this.projector(now, city, f);
+
+    // Milky Way, only once it's properly dark
+    if (sunAlt < -10) {
+      const a = 0.045 * Math.min(1, (-10 - sunAlt) / 8);
+      g.fillStyle = `rgba(170,195,255,${a})`;
+      for (const level of this.mw) {
+        for (const poly of level) {
+          g.beginPath();
+          let any = false;
+          poly.forEach((v, i) => { const [x, y, s] = P(v); if (s > -0.5) any = true; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+          if (any) g.fill();
+        }
+      }
+    }
+
+    // Altitude rings and azimuth ticks
+    g.strokeStyle = `rgba(140,170,220,${0.12 + 0.06 * dk})`; g.lineWidth = 1; g.setLineDash([2, 6]);
+    for (const alt of [30, 60]) { const r = f.R * Math.cos(alt * RAD) / (1 + Math.sin(alt * RAD)); g.beginPath(); g.arc(f.cx, f.cy, r, 0, Math.PI * 2); g.stroke(); }
+    g.setLineDash([]);
+
+    // Ecliptic: path of the Sun, Moon and planets
+    g.strokeStyle = `rgba(255,181,71,${0.18 + 0.2 * dk})`; g.setLineDash([6, 7]); g.lineWidth = 1.2;
+    g.beginPath();
+    const dnum = Astro.dayNum(now);
+    let prevVis = false;
+    for (let lon = 0; lon <= 360; lon += 3) {
+      const e = Astro.eclToEq(lon, 0, dnum);
+      const [x, y, s] = P([e.ra * RAD, Math.sin(e.dec * RAD), Math.cos(e.dec * RAD)]);
+      if (s > -0.3) { if (prevVis) g.lineTo(x, y); else g.moveTo(x, y); prevVis = true; } else prevVis = false;
+    }
+    g.stroke(); g.setLineDash([]);
+
+    // Constellation lines
+    g.strokeStyle = `rgba(95,140,210,${0.22 + 0.33 * dk})`; g.lineWidth = 1.1;
+    for (const seg of this.lines) {
+      g.beginPath();
+      let prev = null;
+      for (const v of seg) {
+        const p = P(v);
+        if (prev && (prev[2] > -0.1 || p[2] > -0.1)) { g.moveTo(prev[0], prev[1]); g.lineTo(p[0], p[1]); }
+        prev = p;
+      }
+      g.stroke();
+    }
+
+    // Stars, faintest first so bright ones sit on top
+    for (let i = this.stars.length - 1; i >= 0; i--) {
+      const st = this.stars[i];
+      const [x, y, s] = P(st.v);
+      if (s < 0) continue;
+      // Fade stars towards the horizon (extinction) and in daylight; faint stars vanish first.
+      const ext = Math.min(1, s * 6 + 0.25);
+      const vis = Math.max(0, Math.min(1, (dk * 6.4 - st.mag) / 2.2 + 0.25)) * ext;
+      if (vis <= 0.02) continue;
+      g.globalAlpha = vis;
+      g.fillStyle = st.col;
+      if (st.mag < 1.6) {
+        const gl = g.createRadialGradient(x, y, 0, x, y, st.r * 3.2);
+        gl.addColorStop(0, st.col); gl.addColorStop(0.35, st.col.replace('rgb', 'rgba').replace(')', ',.35)')); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, st.r * 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = st.col;
+      }
+      g.beginPath(); g.arc(x, y, st.r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // Labels: constellations, then the brightest stars
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = "500 13px 'IBM Plex Mono', monospace";
+    g.fillStyle = `rgba(130,165,225,${0.3 + 0.4 * dk})`;
+    for (const k of this.cons) {
+      const [x, y, s] = P(k.v);
+      if (s > 0.12) g.fillText(k.name.toUpperCase(), x, y);
+    }
+    g.font = "500 13px 'IBM Plex Sans', sans-serif";
+    g.textAlign = 'left';
+    g.fillStyle = `rgba(225,235,255,${0.35 + 0.45 * dk})`;
+    for (const l of this.starLabels) {
+      const [x, y, s] = P(l.s.v);
+      if (s > 0.08) g.fillText(l.name, x + l.s.r + 5, y - 1);
+    }
+
+    // Planets
+    for (const p of d.planets) {
+      if (p.alt < -0.5) continue;
+      const [x, y] = this.projAltAz(p.alt, p.az, f);
+      const r = Math.max(3.2, Math.min(7.5, 5.2 - 0.6 * p.mag));
+      const gl = g.createRadialGradient(x, y, 0, x, y, r * 3);
+      gl.addColorStop(0, p.color); gl.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gl; g.globalAlpha = 0.55; g.beginPath(); g.arc(x, y, r * 3, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.font = "600 14px 'IBM Plex Mono', monospace"; g.fillStyle = p.color; g.textAlign = 'left';
+      g.fillText(p.name.toUpperCase(), x + r + 7, y);
+    }
+
+    // Sun
+    if (sunAlt > -1) {
+      const [x, y] = this.projAltAz(sunAlt, d.sunNow.az, f);
+      const gl = g.createRadialGradient(x, y, 0, x, y, 60);
+      gl.addColorStop(0, 'rgba(255,240,200,.95)'); gl.addColorStop(0.2, 'rgba(255,220,150,.55)'); gl.addColorStop(1, 'rgba(255,200,120,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(x, y, 60, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#FFF4D8'; g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.fill();
+      g.font = "600 14px 'IBM Plex Mono', monospace"; g.fillStyle = '#FFE7A8'; g.fillText('SUN', x + 18, y);
+    }
+
+    // Moon, with its phase turned so the lit side faces the Sun
+    if (d.moonNow.alt > -0.5) {
+      const [x, y] = this.projAltAz(d.moonNow.alt, d.moonNow.az, f);
+      // Direction of the Sun on screen: a point 4° from the Moon along the great circle towards the Sun.
+      const V = (alt, az) => [Math.cos(alt * RAD) * Math.sin(az * RAD), Math.cos(alt * RAD) * Math.cos(az * RAD), Math.sin(alt * RAD)];
+      const mv = V(d.moonNow.alt, d.moonNow.az), sv = V(sunAlt, d.sunNow.az);
+      const dot = mv[0] * sv[0] + mv[1] * sv[1] + mv[2] * sv[2];
+      let tv = sv.map((v, i) => v - dot * mv[i]);
+      const tl = Math.hypot(tv[0], tv[1], tv[2]) || 1;
+      tv = tv.map((v) => v / tl);
+      const q = mv.map((v, i) => v * Math.cos(4 * RAD) + tv[i] * Math.sin(4 * RAD));
+      const [qx, qy] = this.projAltAz(Math.asin(q[2]) / RAD, Math.atan2(q[0], q[1]) / RAD, f);
+      const ang = Math.atan2(qy - y, qx - x);
+      const m = d.moonNow.body;
+      const r = 15;
+      const gl = g.createRadialGradient(x, y, 0, x, y, r * 3.5);
+      gl.addColorStop(0, `rgba(240,235,215,${0.15 + 0.3 * m.illum})`); gl.addColorStop(1, 'rgba(240,235,215,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 3.5, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(x, y);
+      g.fillStyle = '#1A2234'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+      // moonPath draws the lit side to the right (+x) when waxing; rotate +x towards the Sun.
+      const waxing = m.age < 180;
+      g.rotate(ang + (waxing ? 0 : Math.PI));
+      g.fillStyle = '#EFE9D8'; g.fill(new Path2D(moonPath(m.age, r)));
+      g.restore();
+      g.font = "600 14px 'IBM Plex Mono', monospace"; g.fillStyle = '#EFE9D8'; g.textAlign = 'left';
+      g.fillText('MOON', x + r + 8, y);
+    }
+    g.restore();
+
+    // Horizon rim, ticks and compass points
+    g.strokeStyle = '#2B3B5E'; g.lineWidth = 2;
+    g.beginPath(); g.arc(f.cx, f.cy, f.R, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#33456B'; g.lineWidth = 1;
+    for (let az = 0; az < 360; az += 10) {
+      const a = az * RAD, l = az % 90 === 0 ? 12 : az % 30 === 0 ? 8 : 4;
+      g.beginPath();
+      g.moveTo(f.cx - f.R * Math.sin(a), f.cy - f.R * Math.cos(a));
+      g.lineTo(f.cx - (f.R + l) * Math.sin(a), f.cy - (f.R + l) * Math.cos(a));
+      g.stroke();
+    }
+    g.font = "800 22px 'Big Shoulders Display', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const [lab, az] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) {
+      const a = az * RAD;
+      g.fillStyle = lab === 'N' ? '#9FD8FF' : '#7387AA';
+      g.fillText(lab, f.cx - (f.R + 24) * Math.sin(a), f.cy - (f.R + 24) * Math.cos(a));
+    }
+    g.font = "500 11px 'IBM Plex Mono', monospace"; g.fillStyle = '#4A5C80';
+    for (const [lab, az] of [['NE', 45], ['SE', 135], ['SW', 225], ['NW', 315]]) {
+      const a = az * RAD;
+      g.fillText(lab, f.cx - (f.R + 22) * Math.sin(a), f.cy - (f.R + 22) * Math.cos(a));
+    }
+  }
+
+  // The ISS on the chart, redrawn every second while it's above this city's horizon.
+  drawOver() {
+    const c = this.overEl, d = this.cityData;
+    if (!c || !d || !c.width) return;
+    const g = c.getContext('2d');
+    const f = this.frame(c);
+    g.setTransform(c._k, 0, 0, c._k, 0, 0);
+    g.clearRect(0, 0, f.w, f.h);
+    if (!window.ISS || !window.ISS.ready) return;
+    const now = nowMs(), city = d.city;
+    const p = window.ISS.at(now, city.lat, city.lon);
+    const up = p && p.el > 0;
+    if (up && !this.lastIssUp && window.Soundtrack) window.Soundtrack.chime('iss');
+    this.lastIssUp = up;
+    if (!up) return;
+    g.save();
+    g.beginPath(); g.arc(f.cx, f.cy, f.R, 0, Math.PI * 2); g.clip();
+    g.strokeStyle = 'rgba(159,216,255,.7)'; g.setLineDash([4, 5]); g.lineWidth = 1.5;
+    g.beginPath();
+    for (let s = -240; s <= 240; s += 15) {
+      const q = window.ISS.at(now + s * 1000, city.lat, city.lon);
+      if (!q) continue;
+      const [x, y] = this.projAltAz(q.el, q.az, f);
+      if (s === -240) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke(); g.setLineDash([]);
+    const [x, y] = this.projAltAz(p.el, p.az, f);
+    const lit = window.ISS.sunlit(p.pos, now);
+    g.fillStyle = 'rgba(159,216,255,.25)'; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill();
+    g.fillStyle = lit ? '#FFFFFF' : '#5C6D8E'; g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
+    g.font = "600 14px 'IBM Plex Mono', monospace"; g.fillStyle = '#9FD8FF'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('ISS', x + 14, y);
+    g.restore();
+  }
+
+  // ---------- text for the template ----------
+  issVals(now, city) {
+    const empty = { state: 'No orbit data', where: 'Waiting for orbital elements', headline: '', detail: '', x: -20, y: -20, track: '', night: '' };
+    if (!window.ISS || !window.ISS.ready) return empty;
+    const p = window.ISS.at(now, city.lat, city.lon);
+    if (!p) return empty;
+    const X = (lon) => (lon + 180), Y = (lat) => (90 - lat);
+    // Ground track ±45 min, split where it wraps at the date line.
+    const pts = window.ISS.track(now, 45, 45);
+    let track = '', prev = null;
+    for (const [lo, la] of pts) {
+      track += (prev == null || Math.abs(lo - prev) > 180 ? 'M' : 'L') + X(lo).toFixed(1) + ',' + Y(la).toFixed(1);
+      prev = lo;
+    }
+    // Night side of the Earth, from the subsolar point.
+    const sun = Astro.sun(now);
+    const sLon = ((sun.ra - Astro.gmst(now) + 540) % 360) - 180, dec = sun.dec;
+    let night = '';
+    for (let lo = -180; lo <= 180; lo += 4) {
+      const la = Math.atan(-Math.cos((lo - sLon) * RAD) / Math.tan(dec * RAD)) / RAD;
+      night += (lo === -180 ? 'M' : 'L') + X(lo) + ',' + Y(la).toFixed(1);
+    }
+    night += dec > 0 ? 'L360,180L0,180Z' : 'L360,0L0,0Z';
+    const lit = window.ISS.sunlit(p.pos, now);
+    const where = `${Math.abs(p.lat).toFixed(1)}°${p.lat >= 0 ? 'N' : 'S'} ${Math.abs(p.lon).toFixed(1)}°${p.lon >= 0 ? 'E' : 'W'} · ${Math.round(p.height)} km up · ${lit ? 'in sunlight' : "in Earth's shadow"}`;
+    const passes = (this.cityData && this.cityData.passes) || [];
+    let headline, detail, state;
+    if (p.el > 0) {
+      state = 'Overhead now';
+      headline = `Above ${city.name} now: ${Math.round(p.el)}° up in the ${Astro.compass(p.az)}`;
+      detail = lit && this.cityData.sunNow.alt < -6 ? 'Look for a steady bright light moving fast, no flashing' : 'Not visible: ' + (lit ? 'the sky is too bright' : "it's in Earth's shadow");
+    } else {
+      state = 'Live position';
+      const next = passes.find((x) => x.visible && x.end.t > now);
+      if (next) {
+        const a = next.visStart || next.start, b = next.visEnd || next.end;
+        headline = `Next seen from ${city.name}: ${when(a.t, now)}`;
+        detail = `${Math.round(next.peak.el)}° high · ${Astro.compass(a.az)} → ${Astro.compass(b.az)} · ${Math.max(1, Math.round((b.t - a.t) / 60000))} min`;
+      } else {
+        headline = `No visible passes over ${city.name} this week`;
+        detail = 'Passes happen, but in daylight or in Earth\'s shadow';
+      }
+    }
+    return { state, where, headline, detail, x: X(p.lon).toFixed(1), y: Y(p.lat).toFixed(1), track, night };
+  }
+
+  renderVals() {
+    const s = this.st();
+    const now = nowMs();
+    const city = CITIES[s.ci];
+    const d = this.cityData && this.cityData.city === city ? this.cityData : null;
+    const tour = this.props.tourSeconds ?? 120;
+    const live = this.live;
+    const ok = live && live.sources ? live.sources.filter((x) => x.ok).map((x) => ({ aurora: 'Aurora', kp: 'Kp', clouds: 'Cloud' }[x.id])) : [];
+    if (window.ISS && window.ISS.ready) ok.push('ISS');
+    const dataTag = !live ? 'Sky calculated live · connecting…' : ok.length ? 'Live: ' + ok.join(' · ') : 'Sky calculated live · feeds offline';
+
+    const base = {
+      rootClass: this.props.animate === false ? 'still' : '',
+      dataTag, tagColor: ok.length ? '#9FD8FF' : '#7F93B5', tagBorder: ok.length ? '#2E4A6E' : '#2A3550',
+      time: new Date(now).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }),
+      date: new Date(now).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }),
+      city, cityNum: s.ci + 1, cityCount: CITIES.length, coords: coordText(city),
+      nextCity: CITIES[(s.ci + 1) % CITIES.length].name, tourPct: ((s.el / tour) * 100).toFixed(1),
+      skyRef: this.skyRef, overRef: this.overRef, mapRef: this.mapRef,
+      credits: 'Data: AuroraWatch UK · NOAA SWPC · Open-Meteo · ' + (this.tleSource || 'CelesTrak')
+    };
+    if (!d) return Object.assign(base, { phase: phaseOf(0), cities: [], tiles: [], cloud: { cells: [] }, moon: {}, planets: [], aurora: {}, kp: { bars: [] }, iss: this.issVals(now, city), tip: '', skyNow: '', events: '', nightLen: '' });
+
+    // Now showing
+    const sunAlt = Astro.bodyAlt('sun', now, city.lat, city.lon).alt;
+    const ph = phaseOf(sunAlt);
+    const n = d.night;
+    let phNote;
+    if (sunAlt > 0) phNote = n ? 'Sunset ' + when(n.set, now) : '';
+    else if (n && n.darkFrom && now < n.darkFrom) phNote = 'Fully dark at ' + fmtT(n.darkFrom);
+    else if (n) phNote = 'Sunrise ' + when(n.rise, now);
+    const phase = Object.assign({}, ph, { note: phNote || '' });
+
+    // Clear skies board
+    const cities = this.board.map((b) => ({
+      cls: 'crow' + (b.id === city.id ? ' on' : ''), name: b.name, cells: b.cells,
+      note: !b.known ? '—' : b.clear ? 'Clear ' + b.clear + 'h' : 'Cloudy',
+      noteColor: !b.known ? '#55678A' : b.clear >= 4 ? '#57F5A8' : b.clear ? '#9FD8FF' : '#7A869B'
+    }));
+
+    // Tonight
+    const tiles = n ? [
+      { label: 'Sunset', value: fmtT(n.set), note: dayKey(n.set) === dayKey(now) ? 'Today' : fmtD(n.set) },
+      { label: 'Fully dark', value: n.darkFrom ? fmtT(n.darkFrom) : '—', note: n.darkFrom ? 'Sun 18° below' : 'Not tonight' },
+      { label: 'Dawn', value: n.darkTo ? fmtT(n.darkTo) : '—', note: n.darkTo ? 'Sky starts to brighten' : 'Not tonight' },
+      { label: 'Sunrise', value: fmtT(n.rise), note: fmtD(n.rise) }
+    ] : [];
+    const hrs = n ? (n.rise - n.set) / HOUR : 0;
+    const nightLen = n ? `${Math.floor(hrs)}h ${String(Math.round((hrs % 1) * 60)).padStart(2, '0')}m of night` : '';
+    const cells = [];
+    let best = null, run = null, clearCount = 0;
+    if (n) {
+      const t0 = Math.floor(n.set / HOUR) * HOUR;
+      const count = Math.min(16, Math.ceil((n.rise - t0) / HOUR));
+      for (let k = 0; k < count; k++) {
+        const t = t0 + k * HOUR;
+        const cov = this.cloudAt(city.id, t + HOUR / 2);
+        const h = hourOf(t);
+        cells.push({ bg: cloudColor(cov), title: fmtT(t) + (cov == null ? '' : ' · ' + cov + '% cloud'), label: k % 3 === 0 ? String(h).padStart(2, '0') : '' });
+        if (cov != null && cov < 35) { clearCount++; run = run ? { a: run.a, b: t + HOUR } : { a: t, b: t + HOUR }; if (!best || run.b - run.a > best.b - best.a) best = run; } else run = null;
+      }
+    }
+    const hasCloud = cells.some((c) => c.title.includes('%'));
+    const cloud = {
+      cells,
+      note: !hasCloud ? 'Forecast unavailable' : best ? `Clearest ${fmtT(best.a)}–${fmtT(best.b)}` : 'Cloudy all night',
+      noteColor: !hasCloud ? '#55678A' : best ? '#57F5A8' : '#7A869B'
+    };
+
+    // Moon
+    const m = d.moonNow;
+    const mr = d.moonEv.find((e) => e.rising), ms = d.moonEv.find((e) => !e.rising);
+    const nextBig = d.phases.find((p) => p.name === 'Full Moon' || p.name === 'New Moon');
+    const moon = {
+      path: moonPath(m.body.age, 52), name: Astro.phaseName(m.body.age), pct: Math.round(m.body.illum * 100),
+      where: m.alt > 0 ? `${Math.round(m.alt)}° up ${Astro.compass(m.az)}` : 'below horizon',
+      rise: [mr ? 'Rises ' + when(mr.t, now) : null, ms ? 'Sets ' + when(ms.t, now) : null].filter(Boolean).join(' · '),
+      next: nextBig ? `${nextBig.name} ${fmtD(nextBig.t)}` : ''
+    };
+
+    // Planets
+    const planets = d.planets.map((p) => {
+      const glare = p.elong < (p.id === 'mercury' ? 15 : 10);
+      const up = p.alt > 0;
+      return {
+        name: p.name, color: p.color, op: up && !glare ? 1 : 0.55,
+        where: glare ? 'Lost in sunlight' : up ? `${Astro.compass(p.az)} · ${Math.round(p.alt)}° up` : 'Below horizon',
+        whereColor: glare ? '#55678A' : up ? '#EEF4FF' : '#7F93B5',
+        event: up ? (p.set ? 'Sets ' + when(p.set, now) : 'Up all night') : (p.rise ? 'Rises ' + when(p.rise, now) : 'Not today'),
+        mag: (p.mag < 0 ? '−' : '+') + Math.abs(p.mag).toFixed(1)
+      };
+    });
+
+    // Aurora
+    const a = live && live.aurora;
+    const A = a ? AURORA[a.status] : null;
+    const aurora = A ? { word: A[0], color: A[1], glow: A[2], meaning: A[3], updated: 'AuroraWatch UK · ' + fmtT(Date.parse(a.updated)) }
+      : { word: '—', color: '#55678A', glow: 'transparent', meaning: 'Alert level unavailable right now.', updated: 'AuroraWatch UK' };
+    const k = live && live.kp;
+    const bars = k ? k.past.map((p) => ({ h: Math.max(3, p.kp / 9 * 100).toFixed(0), bg: kpColor(p.kp), op: 1 }))
+      .concat(k.ahead.map((p) => ({ h: Math.max(3, p.kp / 9 * 100).toFixed(0), bg: kpColor(p.kp), op: 0.45 }))) : [];
+    const kmax = k && k.ahead.length ? Math.max(...k.ahead.map((p) => p.kp)) : null;
+    const kp = {
+      now: k && k.now != null ? k.now.toFixed(1) : '—', color: k && k.now != null ? kpColor(k.now) : '#55678A', bars,
+      note: kmax == null ? 'NOAA SWPC' : `Forecast max ${kmax.toFixed(1)}` + (kmax >= 5 ? ' · storm' : '')
+    };
+
+    // Look for: the brightest thing worth seeing now
+    const tipList = [];
+    const iss = this.issVals(now, city);
+    const nextPass = d.passes.find((x) => x.visible && x.end.t > now && (x.visStart || x.start).t - now < 40 * 60000);
+    if (nextPass && (nextPass.visStart || nextPass.start).t > now) tipList.push(`The ISS in ${Math.round(((nextPass.visStart || nextPass.start).t - now) / 60000)} min, rising in the ${Astro.compass((nextPass.visStart || nextPass.start).az)}`);
+    if (m.alt > 3) tipList.push(`The ${Astro.phaseName(m.body.age).toLowerCase()} Moon, ${Math.round(m.alt)}° up in the ${Astro.compass(m.az)}`);
+    const vis = d.planets.filter((p) => p.alt > 4 && p.elong > 12).sort((x, y) => x.mag - y.mag);
+    if (sunAlt < -4 && vis.length) tipList.push(`${vis[0].name}, the brightest point in the ${Astro.compass(vis[0].az)}`);
+    let tip;
+    if (sunAlt > 0) tip = tipList.length ? 'Daylight. ' + tipList[0] : `Daylight. Stars return after sunset (${n ? fmtT(n.set) : '—'})`;
+    else tip = tipList.slice(0, 2).join('. ') || 'Constellations across the whole sky';
+    const skyNow = ph.label + ' · Sun ' + Math.round(sunAlt) + '°';
+
+    // Coming up
+    const ev = [];
+    for (const p of d.phases.slice(0, 2)) ev.push({ t: p.t, text: `${p.name} ${fmtD(p.t)} ${fmtT(p.t)}` });
+    ev.push({ t: d.season.t, text: `${d.season.name} ${fmtD(d.season.t)} ${fmtT(d.season.t)}` });
+    const y = new Date(now).getUTCFullYear();
+    for (const [mo, da, name] of SHOWERS) {
+      for (const yy of [y, y + 1]) {
+        const t = Date.UTC(yy, mo - 1, da, 22);
+        if (t > now - DAY && t - now < 45 * DAY) ev.push({ t, text: `${name} meteors peak ${fmtD(t)}` });
+      }
+    }
+    const events = ev.sort((p, q) => p.t - q.t).slice(0, 3).map((e) => e.text).join(' · ');
+
+    return Object.assign(base, { phase, cities, tiles, nightLen, cloud, moon, planets, aurora, kp, iss, tip, skyNow, events });
+  }
+}
+</script>
+<script src="/core/sound.js"></script>
+<script src="/sky/catalog.js"></script>
+<script src="/sky/astro.js"></script>
+<script src="/sky/music.js"></script>
+<script type="module" src="/sky/iss.js"></script>
+<script>DC.boot(); Soundtrack.start({ music: SkyMusic, storageKey: 'uksky-muted', accent: '#9FD8FF', border: '#2E4A6E' });</script>
+</body>
+</html>

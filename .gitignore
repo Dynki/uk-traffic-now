@@ -9,3 +9,4 @@ channels/*/map/build/
 .vercel
 streamer/*.env
 streamer/out/
+channels/*/.cache/

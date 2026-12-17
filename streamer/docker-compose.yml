@@ -14,7 +14,7 @@ services:
     <<: *streamer
     env_file: traffic.env
 
-  # Add a channel by copying the block above, e.g.:
+  # Sky channel: create sky.env from sky.env.example, then uncomment.
   # sky:
   #   <<: *streamer
   #   env_file: sky.env

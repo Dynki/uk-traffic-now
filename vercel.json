@@ -9,6 +9,10 @@
     {
       "source": "/traffic",
       "destination": "/traffic/"
+    },
+    {
+      "source": "/sky",
+      "destination": "/sky/"
     }
   ]
 }
