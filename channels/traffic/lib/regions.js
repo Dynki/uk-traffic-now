@@ -1,4 +1,4 @@
-// Region bounding boxes [west, south, east, north], matching map/regions.js.txt.
+// Region bounding boxes [west, south, east, north], matching channels/traffic/map/regions.js.txt.
 export const REGIONS = {
   lse: [-1.6, 50.72, 1.45, 52.0],
   mid: [-2.9, 51.95, -0.6, 53.12],

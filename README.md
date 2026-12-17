@@ -1,15 +1,38 @@
 # UK Traffic Now
 
-A live UK road-traffic dashboard designed as a 1920×1080 frame for a 24/7 YouTube livestream.
+Live dashboards designed as 1920×1080 frames for 24/7 YouTube livestreams. One project hosts several
+channels: each has its own page, data and music, and shares the page shell, sound controls and streamer.
+The first channel is a live UK road-traffic dashboard.
 
 ![UK Traffic Now: map of UK motorways coloured by traffic speed, with regional congestion, incident and delay panels](docs/screenshot.jpg)
 
 *The 1920×1080 stream frame. Weather and London incidents are live; the other figures are sample data for now.* Live at https://uk-traffic-now.vercel.app
 
-- **Page** (`public/`): the map tour, rotating metric sets and incident log. Static files, no framework.
-- **Data API** (`api/live.js` → `lib/`): one endpoint, `/api/live`, that pulls the open feeds, tolerates failures and is cached at the edge for 60 s.
-- **Soundtrack** (`public/audio.js`): generative ambient music made live in the browser with Web Audio. It's all original, so there's nothing to license, and it reacts to congestion and to new incidents.
-- **Map generator** (`map/`): builds the coastline, OpenStreetMap roads and labels into the page.
+## Layout
+
+```
+public/                 everything the browser loads (served as is; no build step on Vercel)
+  core/runtime.js       shared: the template runtime, 1920×1080 scaling and the portrait phone layout
+  core/sound.js         shared: audio context, mute, the speaker button and the M key
+  traffic/              the traffic channel's page (index.html is generated), scripts and favicons
+api/traffic/live.js     the traffic channel's data endpoint, /api/traffic/live
+channels/traffic/       the traffic channel's source
+  page.mjs              title, colours, scripts and portrait CSS for its page
+  lib/                  data feeds, used by its API endpoint
+  map/                  the map generator (coastline, OpenStreetMap roads, labels)
+  branding/youtube/     YouTube channel art and the setup guide
+scripts/                make-page.mjs (builds any channel's page) and dev.mjs (local server)
+streamer/               Docker streamer: one service per channel
+```
+
+`/` shows the traffic channel (a rewrite in `vercel.json`), and so does `/traffic/`. `/api/live` is kept as an
+old name for `/api/traffic/live`.
+
+Traffic channel:
+
+- **Page**: the map tour, rotating metric sets and incident log. Static files, no framework.
+- **Data API**: pulls the open feeds, tolerates failures and is cached at the edge for 60 s.
+- **Soundtrack** (`public/traffic/music.js`): generative ambient music made live in the browser with Web Audio. It's all original, so there's nothing to license, and it chimes softly for new incidents.
 
 ## Run it locally
 
@@ -17,7 +40,7 @@ A live UK road-traffic dashboard designed as a 1920×1080 frame for a 24/7 YouTu
 npm run dev
 ```
 
-Open http://localhost:3000. Useful URL options:
+Open http://localhost:3000 (or http://localhost:3000/traffic/). Useful URL options for the traffic page:
 
 | Option | Effect |
 | --- | --- |
@@ -49,7 +72,7 @@ vercel        # preview deployment
 vercel --prod # production
 ```
 
-No build step runs on Vercel: `public/` is served as it is, and `api/live.js` becomes a function. Set any keys under Project → Settings → Environment Variables.
+No build step runs on Vercel: `public/` is served as it is, and each file under `api/` becomes a function. Set any keys under Project → Settings → Environment Variables.
 
 ## Stream it to YouTube
 
@@ -58,15 +81,22 @@ Vercel hosts the page, but something has to keep it open and send it to YouTube:
 - **OBS (simplest).** Add a *Browser* source with the deployed URL at **1920×1080**, tick **Control audio via OBS** so the soundtrack is captured, then stream to YouTube with your stream key. OBS plays audio without a click.
 - **A small cloud server.** Run a headless browser and ffmpeg, pushing RTMP to YouTube.
 
-## Rebuild the map
+## Rebuild the traffic map
 
-Only needed after changing `map/template.html`, `map/regions.js.txt` or the roads:
+Only needed after changing `channels/traffic/map/template.html`, `regions.js.txt` or the roads:
 
 ```bash
-npm run build:map
+npm run build:traffic
 ```
 
-This downloads Natural Earth 1:50m countries into `map/.cache/` on first run, writes `map/build/Main.dc.html`, then regenerates `public/index.html`. `map/osm_roads.py` turns an Overpass export of UK motorway and trunk roads (saved as `map/.cache/osm_roads.json`) into `map/roads_groups.json`.
+This downloads Natural Earth 1:50m countries into `channels/traffic/map/.cache/` on first run, writes `channels/traffic/map/build/Main.dc.html`, then regenerates `public/traffic/index.html`. After changing only `channels/traffic/page.mjs`, `npm run build:page` is enough. `map/osm_roads.py` turns an Overpass export of UK motorway and trunk roads (saved as `map/.cache/osm_roads.json`) into `map/roads_groups.json`.
+
+## Add a channel
+
+1. `channels/<name>/page.mjs`: title, theme colour, the design file to build from, its scripts and the boot line (copy the traffic one).
+2. `public/<name>/`: its scripts, a music file that sets `window.<Name>Music = { level, setup, schedule, chime }` for `Soundtrack.start()`, and favicons.
+3. `api/<name>/*.js` for any data it needs, with the code in `channels/<name>/lib/`.
+4. `npm run build:page`, then add a `/<name>` rewrite to `vercel.json` and a service in `streamer/docker-compose.yml`.
 
 ## Credits
 

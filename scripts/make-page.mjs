@@ -1,32 +1,41 @@
-// Turns the generated design file (map/build/Main.dc.html) into the standalone page public/index.html.
+// Builds a channel's standalone page: channels/<name>/<source> (a design file) → public/<name>/index.html.
+// Usage: node scripts/make-page.mjs [channel ...]   (no arguments = every channel)
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = fs.readFileSync(path.join(root, 'map/build/Main.dc.html'), 'utf8');
+const all = fs.readdirSync(path.join(root, 'channels')).filter((d) => fs.existsSync(path.join(root, 'channels', d, 'page.mjs')));
+const names = process.argv.slice(2).length ? process.argv.slice(2) : all;
 
-const helmet = src.match(/<helmet>([\s\S]*?)<\/helmet>/)[1].trim();
-const body = src.match(/<x-dc>([\s\S]*?)<\/x-dc>/)[1].replace(/<helmet>[\s\S]*?<\/helmet>/, '').trim();
-const sm = src.match(/<script type="text\/x-dc" data-dc-script data-props='([^']*)'>([\s\S]*?)<\/script>/);
-const spec = JSON.parse(sm[1]);
-const defaults = Object.fromEntries(Object.entries(spec).map(([k, v]) => [k, v.default]));
-const script = sm[2].trim();
-if (/<\/script/i.test(script)) throw new Error('page script contains </script');
+for (const name of names) {
+  const dir = path.join(root, 'channels', name);
+  const cfg = (await import(pathToFileURL(path.join(dir, 'page.mjs')).href)).default;
+  const src = fs.readFileSync(path.join(dir, cfg.source), 'utf8');
 
-const html = `<!doctype html>
+  const helmet = src.match(/<helmet>([\s\S]*?)<\/helmet>/)[1].trim();
+  const body = src.match(/<x-dc>([\s\S]*?)<\/x-dc>/)[1].replace(/<helmet>[\s\S]*?<\/helmet>/, '').trim();
+  const sm = src.match(/<script type="text\/x-dc" data-dc-script data-props='([^']*)'>([\s\S]*?)<\/script>/);
+  const spec = JSON.parse(sm[1]);
+  const defaults = Object.fromEntries(Object.entries(spec).map(([k, v]) => [k, v.default]));
+  const script = sm[2].trim();
+  if (/<\/script/i.test(script)) throw new Error(`${name}: page script contains </script`);
+
+  // Absolute paths, so the page works both at /<name>/ and when rewritten to / (see vercel.json).
+  const base = `/${name}/`;
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UK Traffic Now</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#05080C">
+<title>${cfg.title}</title>
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${base}favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+<meta name="theme-color" content="${cfg.themeColor}">
 ${helmet}
 <style>
-html, body { margin: 0; height: 100%; overflow: hidden; background: #05080C; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: ${cfg.themeColor}; }
 /* A fixed, clipped viewport stops the 1920px frame from widening the page on phones. */
 #viewport { position: fixed; inset: 0; overflow: hidden; }
 #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
@@ -34,22 +43,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #05080C; }
 /* Portrait phones: a narrow 744px-wide frame, stacked and scrolling. */
 body.portrait #viewport { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 body.portrait #stage { width: 744px; height: auto; }
-body.portrait #stage > div:has(> header) { width: 744px !important; height: auto !important; padding: 20px 24px 22px !important; gap: 20px !important; }
-body.portrait #stage > div:has(> header) > header { height: auto !important; flex-wrap: wrap; row-gap: 14px !important; justify-content: flex-start !important; }
-body.portrait #stage > div:has(> header) > header > div:first-child { display: contents !important; }
-body.portrait #stage > div:has(> header) > header > div:first-child > :not(:first-child) { order: 2; }
-body.portrait #stage > div:has(> header) > header > div:last-child { order: 1; margin-left: auto; }
-body.portrait #stage > div:has(> header) > header > div:last-child > span:last-child { display: none; }
-body.portrait #stage > div:has(> header) > header + div { flex-direction: column !important; gap: 22px !important; flex-grow: 0 !important; }
-body.portrait section[aria-label="Map"] { width: auto !important; height: 860px; flex: none !important; }
-body.portrait section[aria-label="Map"] > div[style*="width: 330px"] { display: none !important; }
-body.portrait section[aria-label="Map"] > div[style*="top: 22px; right: 22px"] { top: auto !important; right: 22px !important; left: 22px !important; bottom: 84px !important; }
-body.portrait section[aria-label="Map"] > div[style*="top: 22px; right: 22px"] > div:first-child { display: none; }
-body.portrait section[aria-label="Map"] > div[style*="top: 22px; right: 22px"] > div:nth-of-type(2) { display: grid !important; grid-template-columns: repeat(4, auto); gap: 8px 14px !important; padding: 10px 14px !important; font-size: 12.5px !important; }
-body.portrait section[aria-label="Map"] > div[style*="top: 22px; right: 22px"] > div:nth-of-type(2) > span { gap: 8px !important; white-space: nowrap; }
-body.portrait section[aria-label="Map"] > div[style*="bottom: 22px"] > span { font-size: 12.5px !important; padding-left: 2px !important; padding-right: 2px !important; letter-spacing: 0 !important; }
-body.portrait aside[aria-label="Metrics"] { flex: none !important; height: 920px; }
-body.portrait #stage > div:has(> header) > footer { flex-wrap: wrap; white-space: normal !important; row-gap: 6px; }
+${(cfg.portraitCss || '').trim()}
 </style>
 </head>
 <body>
@@ -58,15 +52,17 @@ body.portrait #stage > div:has(> header) > footer { flex-wrap: wrap; white-space
 ${body}
 </template>
 <script>window.DC_DEFAULTS = ${JSON.stringify(defaults)};</script>
-<script src="/runtime.js"></script>
+<script src="/core/runtime.js"></script>
 <script>
 ${script}
 </script>
-<script src="/live.js"></script>
-<script src="/audio.js"></script>
-<script>DC.boot(); LiveData.start(); Soundtrack.start();</script>
+<script src="/core/sound.js"></script>
+${cfg.scripts.map((s) => `<script src="${base}${s}"></script>`).join('\n')}
+<script>DC.boot(); ${cfg.boot}</script>
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(root, 'public/index.html'), html);
-console.log('public/index.html', (html.length / 1024).toFixed(0) + ' KB');
+  fs.mkdirSync(path.join(root, 'public', name), { recursive: true });
+  fs.writeFileSync(path.join(root, 'public', name, 'index.html'), html);
+  console.log(`public/${name}/index.html`, (html.length / 1024).toFixed(0) + ' KB');
+}

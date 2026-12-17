@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UK Traffic Now</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/traffic/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/traffic/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/traffic/apple-touch-icon.png">
 <meta name="theme-color" content="#05080C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Stencil:wght@700;800&family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -324,7 +324,7 @@ body.portrait #stage > div:has(> header) > footer { flex-wrap: wrap; white-space
 </div>
 </template>
 <script>window.DC_DEFAULTS = {"tourSeconds":180,"introSeconds":8,"setSeconds":15,"animate":true};</script>
-<script src="/runtime.js"></script>
+<script src="/core/runtime.js"></script>
 <script>
 const INCIDENTS = [{"t": "15:12", "road": "M25", "text": "J1a–2 anticlockwise: lane 1 closed after a collision at Dartford", "sev": "high", "lon": 0.24, "lat": 51.46, "color": "#FF3D55"}, {"t": "15:09", "road": "M62", "text": "J22–24 both ways: gusts over 50 mph on Saddleworth Moor, high-sided vehicles advised to avoid", "sev": "high", "lon": -1.98, "lat": 53.63, "color": "#FF3D55"}, {"t": "15:04", "road": "M4", "text": "J23–24 Prince of Wales Bridge: 40 mph limit in strong wind", "sev": "med", "lon": -2.7, "lat": 51.57, "color": "#FF7A2F"}, {"t": "14:58", "road": "M6", "text": "J15–16 southbound: broken-down HGV in lane 1", "sev": "high", "lon": -2.16, "lat": 52.89, "color": "#FF3D55"}, {"t": "14:52", "road": "A14", "text": "J21–23 Huntingdon eastbound: queueing traffic", "sev": "med", "lon": -0.05, "lat": 52.29, "color": "#FF7A2F"}, {"t": "14:47", "road": "M8", "text": "J15–17 Glasgow westbound: congestion after an earlier crash", "sev": "med", "lon": -4.24, "lat": 55.86, "color": "#FF7A2F"}, {"t": "14:41", "road": "M1", "text": "Westlink inbound, Belfast: slow traffic at Broadway", "sev": "med", "lon": -5.97, "lat": 54.59, "color": "#FF7A2F"}, {"t": "14:36", "road": "A1", "text": "Gateshead northbound: lane closed for roadworks until 20:00", "sev": "low", "lon": -1.6, "lat": 54.92, "color": "#FFB547"}, {"t": "14:30", "road": "M27", "text": "J9–11 eastbound: queueing traffic", "sev": "low", "lon": -1.2, "lat": 50.87, "color": "#FFB547"}, {"t": "14:22", "road": "M42", "text": "J6 NEC: heavy traffic, event at the NEC", "sev": "med", "lon": -1.73, "lat": 52.45, "color": "#FF7A2F"}, {"t": "14:15", "road": "M60", "text": "J12–18 clockwise: queueing traffic", "sev": "med", "lon": -2.34, "lat": 53.51, "color": "#FF7A2F"}, {"t": "14:05", "road": "M9", "text": "J1a–2: lane closed for gully clearance", "sev": "low", "lon": -3.45, "lat": 55.96, "color": "#FFB547"}, {"t": "13:58", "road": "A470", "text": "Merthyr Tydfil northbound: temporary lights", "sev": "low", "lon": -3.38, "lat": 51.8, "color": "#FFB547"}, {"t": "13:50", "road": "M20", "text": "J8–9 coastbound: slow traffic towards the Channel Tunnel", "sev": "low", "lon": 0.7, "lat": 51.21, "color": "#FFB547"}, {"t": "13:45", "road": "A6", "text": "Dungiven: roadworks, temporary lights", "sev": "low", "lon": -6.93, "lat": 54.93, "color": "#FFB547"}];
 const PROJ = (lon, lat) => [(lon + 10.8) * 58.07, (61 - lat) * 100];
@@ -547,8 +547,9 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="/live.js"></script>
-<script src="/audio.js"></script>
-<script>DC.boot(); LiveData.start(); Soundtrack.start();</script>
+<script src="/core/sound.js"></script>
+<script src="/traffic/live.js"></script>
+<script src="/traffic/music.js"></script>
+<script>DC.boot(); LiveData.start(); Soundtrack.start({ music: TrafficMusic, storageKey: 'ukt-muted' });</script>
 </body>
 </html>

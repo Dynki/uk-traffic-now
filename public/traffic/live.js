@@ -1,4 +1,4 @@
-// Polls /api/live and merges live figures into the page's REGIONS and INCIDENTS.
+// Polls /api/traffic/live and merges live figures into the page's REGIONS and INCIDENTS.
 // Anything without a live source keeps its sample value, and the header tag says so.
 /* global REGIONS, INCIDENTS */
 (function () {
@@ -48,7 +48,7 @@
 
   async function pull() {
     try {
-      const res = await fetch('/api/live', { cache: 'no-store' });
+      const res = await fetch('/api/traffic/live', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       apply(await res.json());
     } catch (err) {

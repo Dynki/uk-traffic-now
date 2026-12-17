@@ -1,9 +1,20 @@
+# One service per channel. Each reads its own <channel>.env (copy <channel>.env.example), which holds
+# that channel's YouTube stream key and page address. Allow about 2 vCPU per 1080p stream.
+x-streamer: &streamer
+  build: .
+  image: live-streamer
+  restart: unless-stopped
+  shm_size: 1gb
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
 services:
-  streamer:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    shm_size: 1gb
-    logging:
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
+  traffic:
+    <<: *streamer
+    env_file: traffic.env
+
+  # Add a channel by copying the block above, e.g.:
+  # sky:
+  #   <<: *streamer
+  #   env_file: sky.env

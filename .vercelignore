@@ -1,7 +1,10 @@
 .claude
-map
 scripts
 README.md
 .env.example
 streamer
 docs
+# Channel sources: only each channel's lib/ is needed on Vercel (the API imports it).
+channels/*/map
+channels/*/branding
+channels/*/page.mjs

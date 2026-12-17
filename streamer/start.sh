@@ -2,7 +2,7 @@
 # Runs a virtual screen + Chrome + ffmpeg. If any of them stops, the script exits and Docker restarts it.
 set -euo pipefail
 
-PAGE_URL="${PAGE_URL:-https://uk-traffic-now.vercel.app/}"
+PAGE_URL="${PAGE_URL:?PAGE_URL is not set (the channel page to stream)}"
 RTMP_URL="${RTMP_URL:-rtmps://a.rtmps.youtube.com/live2}"
 WIDTH="${WIDTH:-1920}"
 HEIGHT="${HEIGHT:-1080}"

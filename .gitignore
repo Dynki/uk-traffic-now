@@ -3,9 +3,9 @@ node_modules/
 .env
 .env.*
 !.env.example
-map/.cache/
-map/build/
+channels/*/map/.cache/
+channels/*/map/build/
 .DS_Store
 .vercel
-streamer/.env
+streamer/*.env
 streamer/out/
